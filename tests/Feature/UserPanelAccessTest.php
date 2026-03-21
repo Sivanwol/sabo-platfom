@@ -32,4 +32,15 @@ class UserPanelAccessTest extends TestCase
 
         $this->assertFalse($user->canAccessPanel($panel));
     }
+
+    public function test_frozen_backoffice_user_cannot_access_backoffice_panel(): void
+    {
+        $panel = Mockery::mock(Panel::class);
+        $panel->shouldReceive('getId')->andReturn('backoffice');
+        $user = User::factory()->admin()->create([
+            'blocked_from_login' => true,
+        ]);
+
+        $this->assertFalse($user->canAccessPanel($panel));
+    }
 }

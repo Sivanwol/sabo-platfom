@@ -21,6 +21,7 @@ export interface AppHomeTranslations {
 export interface SharedAppTranslations {
     footer: AppFooterTranslations;
     home: AppHomeTranslations;
+    impersonation: SharedImpersonationTranslations;
     [key: string]: unknown;
 }
 
@@ -58,12 +59,32 @@ export interface SharedFeatureToggleProps {
     platformPhoneOtpLogin: boolean;
 }
 
+export interface SharedImpersonationUser {
+    email: string | null;
+    id: number | string;
+    name: string | null;
+}
+
+export interface SharedImpersonationTranslations {
+    active_as: string;
+    leave: string;
+    managed_by: string;
+    toggle_close: string;
+    toggle_open: string;
+}
+
 export interface SharedPageProps {
     app: SharedAppConfig;
     auth: {
         user: SharedAuthUser | null;
     };
     featureToggles: SharedFeatureToggleProps;
+    impersonation: {
+        active: boolean;
+        impersonator: SharedImpersonationUser | null;
+        leaveUrl: string | null;
+        target: SharedImpersonationUser | null;
+    };
     translations: SharedTranslations;
     [key: string]: unknown;
 }

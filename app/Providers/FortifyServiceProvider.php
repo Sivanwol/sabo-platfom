@@ -6,6 +6,7 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Actions\Users\ResolveUserAccessRestrictionsAction;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -50,7 +51,11 @@ class FortifyServiceProvider extends ServiceProvider
                 return null;
             }
 
-            if ($user->blocked_from_login || ! $user->status?->allowsLogin()) {
+            if (app(ResolveUserAccessRestrictionsAction::class)->execute(
+                user: $user,
+                email: $request->string('email')->value(),
+                ipAddress: $request->ip(),
+            )) {
                 return null;
             }
 

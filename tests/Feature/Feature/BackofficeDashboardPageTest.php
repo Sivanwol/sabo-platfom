@@ -3,6 +3,8 @@
 namespace Tests\Feature\Feature;
 
 use App\Filament\Pages\Dashboard;
+use App\Filament\Widgets\UserAccessGaugeWidget;
+use App\Filament\Widgets\UserPersonaBreakdownWidget;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,13 +34,24 @@ class BackofficeDashboardPageTest extends TestCase
     }
 
     #[Test]
-    public function dashboard_placeholder_view_renders_the_coming_soon_message(): void
+    public function dashboard_page_renders_the_user_overview_widgets(): void
     {
         Filament::setCurrentPanel(Filament::getPanel('backoffice'));
 
         Livewire::test(Dashboard::class)
-            ->assertSee(__('backoffice.dashboard.coming_soon'))
+            ->assertSeeLivewire(UserAccessGaugeWidget::class)
+            ->assertSeeLivewire(UserPersonaBreakdownWidget::class)
             ->assertSee(__('backoffice.dashboard.title'));
+
+        Livewire::test(UserAccessGaugeWidget::class)
+            ->assertSee(__('backoffice.dashboard.widgets.user_access.heading'))
+            ->assertSee(__('backoffice.dashboard.widgets.user_access.active'))
+            ->assertSee(__('backoffice.dashboard.widgets.user_access.restricted'));
+
+        Livewire::test(UserPersonaBreakdownWidget::class)
+            ->assertSee(__('backoffice.dashboard.widgets.personas.heading'))
+            ->assertSee(__('backoffice.dashboard.widgets.personas.delivery'))
+            ->assertSee(__('backoffice.dashboard.widgets.personas.business'));
     }
 
     #[Test]
@@ -54,7 +67,9 @@ class BackofficeDashboardPageTest extends TestCase
         $response
             ->assertOk()
             ->assertSee(__('backoffice.users.plural'))
-            ->assertSee(__('backoffice.users.fields.role'));
+            ->assertSee(__('backoffice.users.fields.role'))
+            ->assertSee(__('backoffice.users.tabs.active'))
+            ->assertSee(__('backoffice.users.tabs.restricted'));
     }
 
     #[Test]

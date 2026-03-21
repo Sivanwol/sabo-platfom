@@ -825,12 +825,16 @@ html.dark .sabo-auth-panel .fi-icon-btn:hover {
 }
 
 html.dark .sabo-auth-panel .fi-checkbox-input {
-    border-color: rgba(234, 177, 92, 0.32);
-    background: linear-gradient(180deg, rgba(250, 245, 237, 0.98), rgba(239, 229, 214, 0.96));
+    border-color: rgba(234, 177, 92, 0.44);
+    background: linear-gradient(180deg, rgba(71, 50, 35, 0.98), rgba(49, 34, 24, 0.96));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 244, 228, 0.08),
+        0 12px 20px -18px rgba(0, 0, 0, 0.42);
 }
 
 html.dark .sabo-auth-panel .fi-checkbox-input:hover {
-    border-color: rgba(234, 177, 92, 0.46);
+    border-color: rgba(234, 177, 92, 0.6);
+    background: linear-gradient(180deg, rgba(88, 62, 43, 0.99), rgba(61, 43, 30, 0.98));
 }
 
 html.dark .sabo-auth-panel input:-webkit-autofill,
@@ -879,12 +883,15 @@ html.dark .sabo-auth-panel input:-webkit-autofill:active {
     background: transparent;
     box-shadow: none;
     padding: 0.25rem 0;
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
 }
 
 .sabo-auth-panel .fi-checkbox-input {
     appearance: none;
-    inline-size: 1.28rem;
-    block-size: 1.28rem;
+    inline-size: 1.45rem;
+    block-size: 1.45rem;
     margin: 0;
     border: 1px solid rgba(192, 116, 22, 0.28);
     border-radius: 0.45rem;
@@ -895,6 +902,9 @@ html.dark .sabo-auth-panel input:-webkit-autofill:active {
     cursor: pointer;
     display: inline-grid;
     place-items: center;
+    flex: none;
+    position: relative;
+    z-index: 1;
     transition:
         border-color var(--sabo-transition-base),
         background var(--sabo-transition-base),
@@ -1134,7 +1144,13 @@ html.dark .sabo-auth-panel .fi-ac-btn-action:hover {
 }
 
 .sabo-auth-panel .fi-fo-checkbox label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    cursor: pointer;
     font-weight: 600;
+    user-select: none;
+    padding: 0.2rem 0.1rem;
 }
 
 .sabo-auth-showcase {
@@ -1538,6 +1554,236 @@ html.dark .sabo-signature-footer time {
     filter: blur(4px);
 }
 
+.sabo-bo-widget {
+    display: grid;
+    gap: 1.5rem;
+    height: 100%;
+    padding: 1.5rem;
+    border: 1px solid var(--sabo-border-soft);
+    border-radius: 1.5rem;
+    background: var(--sabo-surface-panel);
+    box-shadow: var(--sabo-shadow-soft);
+    color: var(--sabo-text-primary);
+}
+
+.sabo-bo-widget__header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: start;
+}
+
+.sabo-bo-widget__eyebrow {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sabo-brand-primary-strong);
+}
+
+.sabo-bo-widget__title {
+    margin: 0.35rem 0 0;
+    font-size: 1.4rem;
+    line-height: 1.2;
+    color: var(--sabo-text-strong);
+}
+
+.sabo-bo-widget__total {
+    display: grid;
+    justify-items: end;
+    gap: 0.3rem;
+    color: var(--sabo-text-secondary);
+}
+
+.sabo-bo-widget__total strong {
+    font-size: 1.8rem;
+    line-height: 1;
+    color: var(--sabo-text-strong);
+}
+
+.sabo-gauge-widget {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    align-items: center;
+}
+
+.sabo-gauge-widget__dial {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background:
+        radial-gradient(circle at 50% 50%, var(--sabo-surface-panel) 0 56%, transparent 57%),
+        conic-gradient(var(--sabo-brand-primary) 0 var(--sabo-gauge-value), rgba(127, 101, 74, 0.16) var(--sabo-gauge-value) 100%);
+    box-shadow: inset 0 0 0 1px var(--sabo-border-soft);
+}
+
+.sabo-gauge-widget__core {
+    display: grid;
+    gap: 0.35rem;
+    place-items: center;
+    width: 62%;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: var(--sabo-surface-panel-strong);
+    box-shadow: var(--sabo-shadow-soft);
+    color: var(--sabo-text-secondary);
+}
+
+.sabo-gauge-widget__core strong {
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--sabo-text-strong);
+}
+
+.sabo-gauge-widget__core span {
+    max-width: 7rem;
+    text-align: center;
+    font-size: 0.82rem;
+}
+
+.sabo-gauge-widget__legend {
+    display: grid;
+    gap: 1rem;
+}
+
+.sabo-gauge-widget__stat,
+.sabo-persona-widget__stat {
+    display: grid;
+    gap: 0.55rem;
+    padding: 1rem 1.05rem;
+    border: 1px solid var(--sabo-border-soft);
+    border-radius: 1rem;
+    background: var(--sabo-surface-panel-strong);
+}
+
+.sabo-gauge-widget__stat strong,
+.sabo-persona-widget__labels strong {
+    font-size: 1.45rem;
+    color: var(--sabo-text-strong);
+}
+
+.sabo-gauge-widget__stat-label,
+.sabo-persona-widget__labels span,
+.sabo-persona-widget__stat small {
+    color: var(--sabo-text-secondary);
+}
+
+.sabo-gauge-widget__stat--danger strong {
+    color: var(--sabo-status-danger);
+}
+
+.sabo-persona-widget {
+    display: grid;
+    gap: 1rem;
+}
+
+.sabo-persona-widget__labels {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.sabo-persona-widget__bar {
+    overflow: hidden;
+    height: 0.8rem;
+    border-radius: 999px;
+    background: rgba(127, 101, 74, 0.14);
+}
+
+.sabo-persona-widget__bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--sabo-brand-primary), var(--sabo-brand-primary-strong));
+}
+
+.sabo-persona-widget__stat--business .sabo-persona-widget__bar span {
+    background: linear-gradient(90deg, var(--sabo-status-info), #4e95d1);
+}
+
+.sabo-impersonation-dock {
+    position: fixed;
+    inset: auto 1rem 1rem auto;
+    z-index: 70;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.sabo-impersonation-dock__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--sabo-border-strong);
+    border-radius: 999px;
+    background: var(--sabo-surface-panel-strong);
+    box-shadow: var(--sabo-shadow-raised);
+    color: var(--sabo-text-strong);
+    cursor: pointer;
+}
+
+.sabo-impersonation-dock__panel {
+    width: min(21rem, calc(100vw - 5rem));
+    padding: 1rem 1rem 1.1rem;
+    border: 1px solid var(--sabo-border-soft);
+    border-radius: 1.3rem;
+    background: var(--sabo-surface-panel);
+    box-shadow: var(--sabo-shadow-panel);
+    backdrop-filter: blur(16px);
+    transform: translateX(calc(100% + 1rem));
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        transform var(--sabo-transition-soft),
+        opacity var(--sabo-transition-soft);
+}
+
+.sabo-impersonation-dock--open .sabo-impersonation-dock__panel {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.sabo-impersonation-dock__eyebrow {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sabo-brand-primary-strong);
+}
+
+.sabo-impersonation-dock__title {
+    margin: 0.4rem 0 0;
+    font-size: 1.2rem;
+    line-height: 1.2;
+    color: var(--sabo-text-strong);
+}
+
+.sabo-impersonation-dock__meta {
+    margin: 0.45rem 0 1rem;
+    color: var(--sabo-text-secondary);
+}
+
+.sabo-impersonation-dock__leave {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.95rem;
+    background: linear-gradient(135deg, var(--sabo-brand-primary), var(--sabo-brand-primary-strong));
+    color: var(--sabo-text-on-brand);
+    font-weight: 700;
+    text-decoration: none;
+}
+
 @media (min-width: 1024px) {
     .sabo-auth-stage {
         grid-template-columns: minmax(0, 1.08fr) minmax(26rem, 0.92fr);
@@ -1626,6 +1872,18 @@ html.dark .sabo-signature-footer time {
         width: 100%;
         text-align: center;
         line-height: 1.6;
+    }
+
+    .sabo-gauge-widget {
+        grid-template-columns: 1fr;
+    }
+
+    .sabo-impersonation-dock {
+        inset-inline: 0.75rem;
+    }
+
+    .sabo-impersonation-dock__panel {
+        width: min(100%, 24rem);
     }
 
     .sabo-bo-table__toolbar {

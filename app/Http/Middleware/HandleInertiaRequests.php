@@ -3,9 +3,11 @@
 namespace App\Http\Middleware;
 
 use App\Enums\FeatureToggleKey;
+use App\Models\User;
 use App\Services\Feature\FeatureToggleService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Lab404\Impersonate\Services\ImpersonateManager;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -22,6 +24,9 @@ class HandleInertiaRequests extends Middleware
     {
         $locale = app()->getLocale();
         $user = $request->user();
+        $impersonateManager = app(ImpersonateManager::class);
+        /** @var User|null $impersonator */
+        $impersonator = $impersonateManager->getImpersonator();
 
         return [
             ...parent::share($request),
@@ -31,7 +36,7 @@ class HandleInertiaRequests extends Middleware
                 'name' => config('platform.name'),
                 'rtl' => $locale === 'he',
                 'urls' => [
-                    'platform' => config('platform.url'),
+                    'platform' => $this->resolvePlatformUrl($request),
                     'backoffice' => $this->resolveBackofficeUrl(),
                 ],
                 'signature' => [
@@ -47,6 +52,20 @@ class HandleInertiaRequests extends Middleware
                     'phoneNumber' => $user->phone_number,
                     'role' => $user->role?->value,
                     'status' => $user->status?->value,
+                ],
+            ],
+            'impersonation' => [
+                'active' => $impersonateManager->isImpersonating(),
+                'leaveUrl' => route('platform.impersonation.leave'),
+                'impersonator' => $impersonator === null ? null : [
+                    'id' => $impersonator->getKey(),
+                    'name' => $impersonator->name,
+                    'email' => $impersonator->email,
+                ],
+                'target' => $user === null ? null : [
+                    'id' => $user->getKey(),
+                    'name' => $user->name,
+                    'email' => $user->email,
                 ],
             ],
             'featureToggles' => [
@@ -75,7 +94,7 @@ class HandleInertiaRequests extends Middleware
 
     protected function resolveBackofficeUrl(): string
     {
-        $platformUrl = (string) config('platform.url');
+        $platformUrl = $this->resolvePlatformUrl(request());
         $scheme = parse_url($platformUrl, PHP_URL_SCHEME) ?: 'http';
         $port = parse_url($platformUrl, PHP_URL_PORT);
         $host = (string) config('platform.backoffice.domain');
@@ -87,6 +106,22 @@ class HandleInertiaRequests extends Middleware
             $host,
             $port === null ? '' : ':'.$port,
             $path === '' ? '' : '/'.$path,
+        );
+    }
+
+    protected function resolvePlatformUrl(Request $request): string
+    {
+        $scheme = $request->getScheme();
+        $port = $request->getPort();
+        $host = $request->getHost() === (string) config('platform.backoffice.domain')
+            ? (string) config('platform.domain')
+            : $request->getHost();
+
+        return sprintf(
+            '%s://%s%s',
+            $scheme,
+            $host,
+            in_array($port, [80, 443], true) ? '' : ':'.$port,
         );
     }
 }

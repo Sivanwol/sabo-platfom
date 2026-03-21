@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\PersonaType;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
@@ -59,6 +60,27 @@ class UserFactory extends Factory
     {
         return $this->state(fn (): array => [
             'role' => UserRole::Admin,
+        ]);
+    }
+
+    public function support(): static
+    {
+        return $this->state(fn (): array => [
+            'role' => UserRole::Support,
+        ]);
+    }
+
+    public function delivery(): static
+    {
+        return $this->state(fn (): array => [
+            'persona_type' => PersonaType::Delivery,
+        ]);
+    }
+
+    public function business(): static
+    {
+        return $this->state(fn (): array => [
+            'persona_type' => PersonaType::Business,
         ]);
     }
 }

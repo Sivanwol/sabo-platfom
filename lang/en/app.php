@@ -4,6 +4,7 @@ return [
     'footer' => [
         'created_by_prefix' => 'Built by',
         'created_by_label' => 'DevCo Solution',
+        'credit_by_label' => 'All rights reserved',
         'rights_reserved_prefix' => 'Kol Azhuyot Shmurot Le',
         'trademark_symbol' => '®',
     ],
@@ -19,5 +20,12 @@ return [
         'feature_off' => 'Feature disabled',
         'insight_title' => 'Built to scale cleanly',
         'insight_description' => 'Translations, logs, toggles, debug payloads, and API infrastructure stay aligned around a single source of truth.',
+    ],
+    'impersonation' => [
+        'active_as' => 'Active as',
+        'managed_by' => 'Managed by',
+        'leave' => 'Leave user',
+        'toggle_open' => 'Open impersonation panel',
+        'toggle_close' => 'Close impersonation panel',
     ],
 ];

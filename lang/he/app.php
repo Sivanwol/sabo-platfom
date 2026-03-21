@@ -4,6 +4,7 @@ return [
     'footer' => [
         'created_by_prefix' => 'נוצר ופותח על ידי',
         'created_by_label' => 'DevCo Solution',
+        'credit_by_label' => 'כל הזכויות שמורים',
         'rights_reserved_prefix' => 'כל הזכויות שמורים',
         'trademark_symbol' => '®',
     ],
@@ -19,5 +20,12 @@ return [
         'feature_off' => 'פיצ׳ר כבוי',
         'insight_title' => 'תשתית שמוכנה להתרחבות',
         'insight_description' => 'תרגומים, לוגים, טוגלים, דיבאג ו־API עובדים מתוך מקור אמת אחד.',
+    ],
+    'impersonation' => [
+        'active_as' => 'מחובר כעת בתור',
+        'managed_by' => 'מנוהל על ידי',
+        'leave' => 'צא מהמשתמש',
+        'toggle_open' => 'פתח תפריט התחזות',
+        'toggle_close' => 'סגור תפריט התחזות',
     ],
 ];

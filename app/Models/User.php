@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Actions\Users\ResolveUserAccessRestrictionsAction;
 use App\Enums\PersonaType;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
@@ -97,8 +98,7 @@ class User extends Authenticatable implements FilamentUser
     {
         return $panel->getId() === 'backoffice'
             && $this->role?->isBackoffice() === true
-            && $this->status?->allowsLogin() === true
-            && ! $this->blocked_from_login;
+            && ! app(ResolveUserAccessRestrictionsAction::class)->execute(user: $this);
     }
 
     public function profile(): HasOne
@@ -116,6 +116,11 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(UserSubscription::class);
     }
 
+    public function latestSubscription(): HasOne
+    {
+        return $this->hasOne(UserSubscription::class)->latestOfMany('created_at');
+    }
+
     public function featureToggleTargets(): HasMany
     {
         return $this->hasMany(FeatureToggleTarget::class);
@@ -126,9 +131,34 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(ApiKey::class);
     }
 
+    public function accessBans(): HasMany
+    {
+        return $this->hasMany(AccessBan::class);
+    }
+
+    public function restrictionCases(): HasMany
+    {
+        return $this->hasMany(AccessRestrictionCase::class);
+    }
+
     public function auditLogs(): HasMany
     {
         return $this->hasMany(EntityAuditLog::class, 'actor_user_id');
+    }
+
+    public function isStaff(): bool
+    {
+        return $this->role?->isBackoffice() === true;
+    }
+
+    public function canImpersonate(): bool
+    {
+        return $this->role === UserRole::Admin;
+    }
+
+    public function canBeImpersonated(): bool
+    {
+        return true;
     }
 
     public function shouldImpersonate(): bool
