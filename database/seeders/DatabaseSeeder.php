@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             BackofficeUsersSeeder::class,
+            LicenseTypeSeeder::class,
+            VehicleTypeSeeder::class,
         ]);
     }
 }
