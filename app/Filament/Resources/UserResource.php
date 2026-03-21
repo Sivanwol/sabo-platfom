@@ -10,6 +10,7 @@ use App\Enums\BanType;
 use App\Enums\FreezeDuration;
 use App\Enums\PersonaType;
 use App\Enums\SubscriptionStatus;
+use App\Enums\TablePaginationOption;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Filament\Resources\UserResource\Pages\CreateUser;
@@ -18,6 +19,7 @@ use App\Filament\Resources\UserResource\Pages\ListUsers;
 use App\Filament\Resources\UserResource\Pages\ViewUser;
 use App\Jobs\ProcessUserInvitationBatchJob;
 use App\Models\User;
+use App\Models\UserProfile;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
@@ -42,6 +44,10 @@ class UserResource extends Resource
     protected static ?string $model = User::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-users';
+
+    protected static ?int $navigationSort = 20;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'מערכת';
 
     public static function getNavigationLabel(): string
     {
@@ -97,21 +103,98 @@ class UserResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['profile', 'latestSubscription']))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with([
+                'profile',
+                'subscriptions' => fn ($subscriptionQuery) => $subscriptionQuery->latest('created_at'),
+            ]))
             ->recordUrl(null)
             ->columns([
-                TextColumn::make('name')->label(__('backoffice.users.fields.name'))->searchable(),
-                TextColumn::make('email')->label(__('backoffice.users.fields.email'))->searchable(),
-                TextColumn::make('phone_number')->label(__('backoffice.users.fields.phone_number')),
-                TextColumn::make('profile.city')
-                    ->label(__('backoffice.users.fields.city'))
-                    ->placeholder('—')
-                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas('profile', fn (Builder $profileQuery) => $profileQuery->where('city', 'like', '%'.$search.'%'))),
+                TextColumn::make('name')
+                    ->label(__('backoffice.users.fields.name'))
+                    ->searchable()
+                    ->sortable()
+                    ->extraHeaderAttributes([
+                        'class' => 'sabo-users-sticky-col',
+                        'style' => '--sabo-sticky-offset: 0rem; --sabo-sticky-width: 11rem;',
+                    ])
+                    ->extraCellAttributes([
+                        'class' => 'sabo-users-sticky-col',
+                        'style' => '--sabo-sticky-offset: 0rem; --sabo-sticky-width: 11rem;',
+                    ]),
+                TextColumn::make('email')
+                    ->label(__('backoffice.users.fields.email'))
+                    ->searchable()
+                    ->sortable()
+                    ->limit(45)
+                    ->tooltip(fn (?string $state): ?string => filled($state) && mb_strlen($state) > 45 ? $state : null)
+                    ->copyable()
+                    ->icon('heroicon-o-clipboard-document')
+                    ->iconPosition('after')
+                    ->extraHeaderAttributes([
+                        'class' => 'sabo-users-sticky-col',
+                        'style' => '--sabo-sticky-offset: 11rem; --sabo-sticky-width: 14rem;',
+                    ])
+                    ->extraCellAttributes([
+                        'class' => 'sabo-users-sticky-col',
+                        'style' => '--sabo-sticky-offset: 11rem; --sabo-sticky-width: 14rem;',
+                    ]),
+                TextColumn::make('phone_number')
+                    ->label(__('backoffice.users.fields.phone_number'))
+                    ->searchable()
+                    ->sortable()
+                    ->extraHeaderAttributes([
+                        'class' => 'sabo-users-sticky-col',
+                        'style' => '--sabo-sticky-offset: 25rem; --sabo-sticky-width: 10rem;',
+                    ])
+                    ->extraCellAttributes([
+                        'class' => 'sabo-users-sticky-col',
+                        'style' => '--sabo-sticky-offset: 25rem; --sabo-sticky-width: 10rem;',
+                    ]),
                 TextColumn::make('display_user_type')
                     ->label(__('backoffice.users.fields.user_type'))
                     ->state(fn (User $record): string => self::getUserTypeLabel($record))
                     ->color(fn (User $record): string => self::getUserTypeColor($record))
+                    ->sortable(query: function (Builder $query, string $direction): Builder {
+                        $direction = self::normalizeSortDirection($direction);
+
+                        return $query
+                            ->orderByRaw(
+                                "case
+                                    when role = ? then 1
+                                    when role = ? then 2
+                                    when persona_type = ? then 3
+                                    when persona_type = ? then 4
+                                    else 5
+                                end {$direction}",
+                                [
+                                    UserRole::Admin->value,
+                                    UserRole::Support->value,
+                                    PersonaType::Delivery->value,
+                                    PersonaType::Business->value,
+                                ],
+                            )
+                            ->orderBy('name', $direction);
+                    })
+                    ->extraHeaderAttributes([
+                        'class' => 'sabo-users-sticky-col sabo-users-sticky-col-last',
+                        'style' => '--sabo-sticky-offset: 35rem; --sabo-sticky-width: 10rem;',
+                    ])
+                    ->extraCellAttributes([
+                        'class' => 'sabo-users-sticky-col sabo-users-sticky-col-last',
+                        'style' => '--sabo-sticky-offset: 35rem; --sabo-sticky-width: 10rem;',
+                    ])
                     ->badge(),
+                TextColumn::make('profile.city')
+                    ->label(__('backoffice.users.fields.city'))
+                    ->placeholder('—')
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy(
+                        UserProfile::query()
+                            ->select('city')
+                            ->whereColumn('user_profiles.user_id', 'users.id')
+                            ->limit(1),
+                        self::normalizeSortDirection($direction),
+                    ))
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas('profile', fn (Builder $profileQuery) => $profileQuery->where('city', 'like', '%'.$search.'%'))),
                 TextColumn::make('role')
                     ->label(__('backoffice.users.fields.role'))
                     ->formatStateUsing(fn (UserRole|string|null $state): string => __('backoffice.roles.'.self::resolveRoleValue($state)))
@@ -123,6 +206,7 @@ class UserResource extends Resource
                     ->badge(),
                 TextColumn::make('status')
                     ->label(__('backoffice.users.fields.status'))
+                    ->sortable()
                     ->formatStateUsing(fn (UserStatus|string|null $state): string => __('backoffice.statuses.'.self::resolveStatusValue($state)))
                     ->color(fn (UserStatus|string|null $state): string => match (self::resolveStatusValue($state)) {
                         UserStatus::Active->value => 'success',
@@ -149,6 +233,8 @@ class UserResource extends Resource
                     ->state(fn (User $record): string => self::getOperationalPlaceholder($record)),
                 TextColumn::make('created_at')->label(__('backoffice.users.fields.created_at'))->dateTime(),
             ])
+            ->defaultPaginationPageOption(TablePaginationOption::defaultValue())
+            ->paginationPageOptions(TablePaginationOption::values())
             ->headerActions([
                 Action::make('inviteUsers')
                     ->label(__('backoffice.users.actions.invite'))
@@ -489,7 +575,7 @@ class UserResource extends Resource
             return __('backoffice.users.values.not_relevant');
         }
 
-        $subscription = $record->latestSubscription;
+        $subscription = $record->getLatestSubscriptionRecord();
 
         if ($subscription === null) {
             return __('backoffice.users.values.free');
@@ -504,7 +590,7 @@ class UserResource extends Resource
             return 'gray';
         }
 
-        return match ($record->latestSubscription?->status) {
+        return match ($record->getLatestSubscriptionRecord()?->status) {
             SubscriptionStatus::Active => 'success',
             SubscriptionStatus::Paused => 'warning',
             SubscriptionStatus::Canceled => 'danger',
@@ -537,6 +623,11 @@ class UserResource extends Resource
         }
 
         return $state ?? UserStatus::Active->value;
+    }
+
+    private static function normalizeSortDirection(string $direction): string
+    {
+        return $direction === 'desc' ? 'desc' : 'asc';
     }
 
     private static function resolvePersonaValue(PersonaType|string|null $state): string

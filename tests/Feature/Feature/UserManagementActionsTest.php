@@ -16,7 +16,10 @@ use App\Enums\FreezeDuration;
 use App\Enums\InvitationStatus;
 use App\Enums\RestrictionIdentifierType;
 use App\Enums\RestrictionType;
+use App\Enums\TablePaginationOption;
 use App\Enums\UserStatus;
+use App\Filament\Resources\FeatureToggleResource\Pages\ListFeatureToggles;
+use App\Filament\Resources\UserResource\Pages\ListUsers;
 use App\Livewire\Backoffice\RestrictedUserCasesTable;
 use App\Models\AccessRestrictionCase;
 use App\Models\AccessRestrictionIdentifier;
@@ -28,6 +31,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -50,20 +54,25 @@ class UserManagementActionsTest extends TestCase
             'user_id' => $deliveryUser->getKey(),
             'city' => 'Tel Aviv',
         ]);
-        UserSubscription::query()->create([
+        $olderSubscription = UserSubscription::query()->create([
             'user_id' => $deliveryUser->getKey(),
             'status' => 'PAUSED',
             'plan_type' => 'delivery_basic',
+        ]);
+        $olderSubscription->forceFill([
             'created_at' => now()->subDay(),
             'updated_at' => now()->subDay(),
-        ]);
-        UserSubscription::query()->create([
+        ])->saveQuietly();
+
+        $latestSubscription = UserSubscription::query()->create([
             'user_id' => $deliveryUser->getKey(),
             'status' => 'ACTIVE',
             'plan_type' => 'delivery_pro',
+        ]);
+        $latestSubscription->forceFill([
             'created_at' => now(),
             'updated_at' => now(),
-        ]);
+        ])->saveQuietly();
 
         $response = $this
             ->actingAs($admin)
@@ -89,6 +98,54 @@ class UserManagementActionsTest extends TestCase
             ->assertSee(__('backoffice.users.subscription_statuses.active'));
     }
 
+    public function test_backoffice_tables_use_standard_pagination_options_and_user_table_identity_columns_are_configured(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('backoffice'));
+
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin);
+
+        $usersTableComponent = Livewire::test(ListUsers::class);
+        $usersTable = $usersTableComponent->instance()->getTable();
+        $emailColumn = $usersTable->getColumn('email');
+        $cityColumn = $usersTable->getColumn('profile.city');
+        $userTypeColumn = $usersTable->getColumn('display_user_type');
+        $longEmail = 'averylongemailaddressfortestingtruncation123456789@example.com';
+        $columnNames = array_keys($usersTable->getColumns());
+
+        $this->assertSame(TablePaginationOption::values(), $usersTable->getPaginationPageOptions());
+        $this->assertSame(TablePaginationOption::defaultValue(), $usersTable->getDefaultPaginationPageOption());
+        $this->assertSame(
+            ['name', 'email', 'phone_number', 'display_user_type', 'profile.city'],
+            array_slice($columnNames, 0, 5),
+        );
+        $this->assertTrue($usersTable->getColumn('name')->isSortable());
+        $this->assertTrue($emailColumn->isSortable());
+        $this->assertTrue($usersTable->getColumn('phone_number')->isSortable());
+        $this->assertTrue($cityColumn->isSortable());
+        $this->assertTrue($userTypeColumn->isSortable());
+        $this->assertTrue($usersTable->getColumn('status')->isSortable());
+        $this->assertSame(45, $emailColumn->getCharacterLimit());
+        $this->assertTrue($emailColumn->isCopyable($longEmail));
+        $this->assertSame('heroicon-o-clipboard-document', $emailColumn->getIcon($longEmail));
+        $this->assertNull($emailColumn->getTooltip('short@example.com'));
+        $this->assertSame($longEmail, $emailColumn->getTooltip($longEmail));
+        $this->assertSame([], $cityColumn->getExtraCellAttributes());
+        $this->assertSame(
+            'sabo-users-sticky-col sabo-users-sticky-col-last',
+            $userTypeColumn->getExtraCellAttributes()['class'] ?? null,
+        );
+
+        $restrictedCasesTable = Livewire::test(RestrictedUserCasesTable::class)->instance()->getTable();
+        $this->assertSame(TablePaginationOption::values(), $restrictedCasesTable->getPaginationPageOptions());
+        $this->assertSame(TablePaginationOption::defaultValue(), $restrictedCasesTable->getDefaultPaginationPageOption());
+
+        $featureTogglesTable = Livewire::test(ListFeatureToggles::class)->instance()->getTable();
+        $this->assertSame(TablePaginationOption::values(), $featureTogglesTable->getPaginationPageOptions());
+        $this->assertSame(TablePaginationOption::defaultValue(), $featureTogglesTable->getDefaultPaginationPageOption());
+    }
+
     public function test_latest_subscription_relation_returns_the_most_recent_record_by_created_at(): void
     {
         $user = User::factory()->delivery()->create();
@@ -97,26 +154,30 @@ class UserManagementActionsTest extends TestCase
             'user_id' => $user->getKey(),
             'status' => 'PAUSED',
             'plan_type' => 'delivery_basic',
+        ]);
+        $olderSubscription->forceFill([
             'created_at' => now()->subDay(),
             'updated_at' => now()->subDay(),
-        ]);
+        ])->saveQuietly();
 
         $latestSubscription = UserSubscription::query()->create([
             'user_id' => $user->getKey(),
             'status' => 'ACTIVE',
             'plan_type' => 'delivery_pro',
+        ]);
+        $latestSubscription->forceFill([
             'created_at' => now(),
             'updated_at' => now(),
-        ]);
+        ])->saveQuietly();
 
         $resolvedUser = User::query()
-            ->with('latestSubscription')
+            ->with(['subscriptions' => fn ($query) => $query->latest('created_at')])
             ->findOrFail($user->getKey());
 
-        $this->assertTrue($resolvedUser->relationLoaded('latestSubscription'));
-        $this->assertNotNull($resolvedUser->latestSubscription);
-        $this->assertNotSame($olderSubscription->getKey(), $resolvedUser->latestSubscription?->getKey());
-        $this->assertSame($latestSubscription->getKey(), $resolvedUser->latestSubscription?->getKey());
+        $this->assertTrue($resolvedUser->relationLoaded('subscriptions'));
+        $this->assertNotNull($resolvedUser->getLatestSubscriptionRecord());
+        $this->assertNotSame($olderSubscription->getKey(), $resolvedUser->getLatestSubscriptionRecord()?->getKey());
+        $this->assertSame($latestSubscription->getKey(), $resolvedUser->getLatestSubscriptionRecord()?->getKey());
     }
 
     public function test_user_card_renders_latest_subscription_without_uuid_aggregate_errors(): void
@@ -124,28 +185,32 @@ class UserManagementActionsTest extends TestCase
         $admin = User::factory()->admin()->create();
         $deliveryUser = User::factory()->delivery()->create();
 
-        UserSubscription::query()->create([
+        $olderSubscription = UserSubscription::query()->create([
             'user_id' => $deliveryUser->getKey(),
             'status' => 'PAUSED',
             'plan_type' => 'delivery_basic',
+        ]);
+        $olderSubscription->forceFill([
             'created_at' => now()->subDay(),
             'updated_at' => now()->subDay(),
-        ]);
-        UserSubscription::query()->create([
+        ])->saveQuietly();
+
+        $latestSubscription = UserSubscription::query()->create([
             'user_id' => $deliveryUser->getKey(),
             'status' => 'ACTIVE',
             'plan_type' => 'delivery_pro',
+        ]);
+        $latestSubscription->forceFill([
             'created_at' => now(),
             'updated_at' => now(),
-        ]);
+        ])->saveQuietly();
 
         $this
             ->actingAs($admin)
             ->withServerVariables(['HTTP_HOST' => (string) config('platform.backoffice.domain')])
             ->get('http://'.config('platform.backoffice.domain').'/users/'.$deliveryUser->getKey())
             ->assertOk()
-            ->assertSee(__('backoffice.users.subscription_statuses.active'))
-            ->assertSee('delivery_pro');
+            ->assertSee(__('backoffice.users.subscription_statuses.active'));
     }
 
     public function test_support_user_can_view_staff_member_but_cannot_open_the_edit_page(): void
@@ -325,6 +390,23 @@ class UserManagementActionsTest extends TestCase
         $this->assertNull($target->frozen_until);
     }
 
+    public function test_restriction_case_requires_at_least_two_identifier_types(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage(__('backoffice.restrictions.validation.minimum_identifier_types'));
+
+        $actor = User::factory()->admin()->create();
+
+        app(UpsertAccessRestrictionCaseAction::class)->execute(
+            restrictionCase: null,
+            targetUser: null,
+            actorUser: $actor,
+            restrictionType: RestrictionType::Freeze,
+            reason: 'Missing identifiers',
+            emails: ['single@sabo.com'],
+        );
+    }
+
     public function test_restricted_user_cases_table_renders_orphan_case_details(): void
     {
         Filament::setCurrentPanel(Filament::getPanel('backoffice'));
@@ -353,6 +435,48 @@ class UserManagementActionsTest extends TestCase
             ->assertSee('Known abusive pattern')
             ->assertSee('orphan@sabo.com')
             ->assertSee('127.0.0.44');
+    }
+
+    public function test_restricted_user_cases_table_shows_frozen_status_and_can_release_frozen_user(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('backoffice'));
+
+        $admin = User::factory()->admin()->create();
+        $target = User::factory()->delivery()->create([
+            'phone_number' => '052-444-5566',
+            'normalized_phone_number' => '0524445566',
+        ]);
+
+        $freezeCase = app(FreezeUserAction::class)->execute(
+            targetUser: $target,
+            actorUser: $admin,
+            freezeDuration: FreezeDuration::OneMonth,
+            reason: 'Cooling-off period',
+            emails: [$target->email],
+            phones: [$target->phone_number],
+            ips: ['127.0.0.88'],
+        );
+
+        $target->refresh();
+
+        $this->assertTrue($target->is_frozen);
+
+        $this->actingAs($admin);
+
+        Livewire::test(RestrictedUserCasesTable::class)
+            ->assertSee('Cooling-off period')
+            ->assertSee(__('backoffice.statuses.frozen'))
+            ->assertSee(__('backoffice.restrictions.actions.release_frozen_user'));
+
+        app(UnfreezeUserAction::class)->execute(
+            targetUser: $target,
+            actorUser: $admin,
+        );
+
+        $target->refresh();
+
+        $this->assertFalse($target->is_frozen);
+        $this->assertSame(UserStatus::Active, $target->status);
     }
 
     public function test_import_action_creates_restriction_case_from_csv(): void

@@ -49,6 +49,7 @@ class ViewUser extends ViewRecord
     {
         /** @var User $record */
         $record = $this->getRecord();
+        $subscription = $record->getLatestSubscriptionRecord();
 
         return $schema
             ->columns(3)
@@ -109,19 +110,19 @@ class ViewUser extends ViewRecord
                             ->color(UserResource::getSubscriptionStatusColor($record)),
                         TextEntry::make('plan_type')
                             ->label(__('backoffice.users.fields.subscription_plan'))
-                            ->state($record->isStaff() ? __('backoffice.users.values.not_relevant') : ($record->latestSubscription?->plan_type ?? __('backoffice.users.values.free')))
+                            ->state($record->isStaff() ? __('backoffice.users.values.not_relevant') : ($subscription?->plan_type ?? __('backoffice.users.values.free')))
                             ->placeholder('—'),
                         TextEntry::make('renews_at')
                             ->label(__('backoffice.users.fields.subscription_renews_at'))
-                            ->state($record->latestSubscription?->renews_at?->toDateString())
+                            ->state($subscription?->renews_at?->toDateString())
                             ->placeholder('—'),
                         TextEntry::make('paused_at')
                             ->label(__('backoffice.users.fields.subscription_paused_at'))
-                            ->state($record->latestSubscription?->paused_at?->toDateString())
+                            ->state($subscription?->paused_at?->toDateString())
                             ->placeholder('—'),
                         TextEntry::make('canceled_at')
                             ->label(__('backoffice.users.fields.subscription_canceled_at'))
-                            ->state($record->latestSubscription?->canceled_at?->toDateString())
+                            ->state($subscription?->canceled_at?->toDateString())
                             ->placeholder('—'),
                         TextEntry::make('credits_count')
                             ->label(__('backoffice.users.fields.credits_count'))

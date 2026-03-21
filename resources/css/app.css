@@ -142,8 +142,22 @@ body.fi-body.fi-panel-backoffice .fi-simple-main {
     color: var(--sabo-text-primary);
 }
 
+body.fi-body.fi-panel-backoffice .fi-main {
+    width: 100%;
+    max-width: none;
+}
+
+body.fi-body.fi-panel-backoffice .fi-page {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+}
+
 body.fi-body.fi-panel-backoffice .fi-main-ctn {
     background: transparent;
+    width: 100%;
+    max-width: none;
+    padding-inline: 1.25rem;
 }
 
 body.fi-body.fi-panel-backoffice .fi-sidebar,
@@ -296,7 +310,6 @@ body.fi-body.fi-panel-backoffice .fi-sidebar-item-icon,
 body.fi-body.fi-panel-backoffice .fi-sidebar-group-button-icon,
 body.fi-body.fi-panel-backoffice .fi-topbar .fi-icon,
 body.fi-body.fi-panel-backoffice .fi-page-header .fi-icon,
-body.fi-body.fi-panel-backoffice .fi-btn .fi-icon,
 body.fi-body.fi-panel-backoffice .fi-icon-btn .fi-icon {
     display: block;
     flex: none;
@@ -402,6 +415,46 @@ body.fi-body.fi-panel-backoffice .fi-btn {
 body.fi-body.fi-panel-backoffice .fi-btn:hover,
 body.fi-body.fi-panel-backoffice .fi-icon-btn:hover {
     transform: translateY(-1px);
+}
+
+body.fi-body.fi-panel-backoffice .fi-ta-table {
+    position: relative;
+    width: max-content;
+    min-width: 100%;
+}
+
+body.fi-body.fi-panel-backoffice .sabo-users-sticky-col {
+    position: sticky;
+    inset-inline-start: var(--sabo-sticky-offset);
+    background: var(--sabo-surface-panel-strong);
+    min-width: var(--sabo-sticky-width);
+    width: var(--sabo-sticky-width);
+    max-width: var(--sabo-sticky-width);
+}
+
+html.dark body.fi-body.fi-panel-backoffice .sabo-users-sticky-col {
+    background: rgba(26, 20, 16, 0.98);
+}
+
+body.fi-body.fi-panel-backoffice .fi-ta-header-cell.sabo-users-sticky-col {
+    z-index: 30;
+}
+
+body.fi-body.fi-panel-backoffice .fi-ta-cell.sabo-users-sticky-col {
+    z-index: 20;
+}
+
+body.fi-body.fi-panel-backoffice .sabo-users-sticky-col::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: -1px;
+    width: 1px;
+    background: var(--sabo-border-soft);
+}
+
+body.fi-body.fi-panel-backoffice .sabo-users-sticky-col-last {
+    box-shadow: -14px 0 18px -18px rgba(0, 0, 0, 0.34);
 }
 
 body.fi-body.fi-panel-backoffice .fi-btn:active,

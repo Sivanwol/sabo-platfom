@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Enums\FeatureTargetScope;
 use App\Enums\FeatureToggleKey;
+use App\Enums\TablePaginationOption;
 use App\Filament\Resources\FeatureToggleResource\Pages\CreateFeatureToggle;
 use App\Filament\Resources\FeatureToggleResource\Pages\EditFeatureToggle;
 use App\Filament\Resources\FeatureToggleResource\Pages\ListFeatureToggles;
@@ -24,6 +25,10 @@ class FeatureToggleResource extends Resource
     protected static ?string $model = FeatureToggle::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-adjustments-horizontal';
+
+    protected static ?int $navigationSort = 30;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'מערכת';
 
     public static function getNavigationLabel(): string
     {
@@ -89,6 +94,8 @@ class FeatureToggleResource extends Resource
                     ->boolean(),
                 TextColumn::make('updated_at')->label(__('backoffice.feature_toggles.fields.updated_at'))->dateTime(),
             ])
+            ->defaultPaginationPageOption(TablePaginationOption::defaultValue())
+            ->paginationPageOptions(TablePaginationOption::values())
             ->defaultSort('updated_at', 'desc');
     }
 

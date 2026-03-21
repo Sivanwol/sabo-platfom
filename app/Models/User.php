@@ -9,6 +9,7 @@ use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -116,9 +117,20 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(UserSubscription::class);
     }
 
-    public function latestSubscription(): HasOne
+    public function getLatestSubscriptionRecord(): ?UserSubscription
     {
-        return $this->hasOne(UserSubscription::class)->latestOfMany('created_at');
+        if ($this->relationLoaded('subscriptions')) {
+            /** @var Collection<int, UserSubscription> $subscriptions */
+            $subscriptions = $this->getRelation('subscriptions');
+
+            return $subscriptions
+                ->sortByDesc('created_at')
+                ->first();
+        }
+
+        return $this->subscriptions()
+            ->latest('created_at')
+            ->first();
     }
 
     public function featureToggleTargets(): HasMany

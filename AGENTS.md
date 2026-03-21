@@ -81,6 +81,9 @@ This project has domain-specific skills available. You MUST activate the relevan
 - Check for existing components to reuse before writing a new one.
 - `AGENTS.md` is the only normative instruction document in this repository.
 - `CLAUDE.md` may only point to `AGENTS.md` and must not define additional or conflicting rules.
+- Backoffice Filament tables must default to pagination page options `[20, 50, 75, 100]` with `20` selected by default.
+- Backoffice identity columns should be sortable when the underlying data allows it.
+- Long identifier values such as emails should be truncated in-table, expose the full value via tooltip, and provide copy affordances where relevant.
 
 ## Verification Scripts
 

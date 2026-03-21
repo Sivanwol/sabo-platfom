@@ -5,10 +5,14 @@ namespace App\Livewire\Backoffice;
 use App\Actions\Users\BuildAccessRestrictionCsvAction;
 use App\Actions\Users\DeleteAccessRestrictionCaseAction;
 use App\Actions\Users\ImportAccessRestrictionCasesAction;
+use App\Actions\Users\UnfreezeUserAction;
 use App\Actions\Users\UpsertAccessRestrictionCaseAction;
 use App\Enums\BanType;
 use App\Enums\RestrictionIdentifierType;
 use App\Enums\RestrictionType;
+use App\Enums\TablePaginationOption;
+use App\Enums\UserStatus;
+use App\Filament\Resources\UserResource;
 use App\Models\AccessRestrictionCase;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -27,6 +31,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class RestrictedUserCasesTable extends Tables\TableComponent
@@ -51,6 +56,31 @@ class RestrictedUserCasesTable extends Tables\TableComponent
                     ->label(__('backoffice.restrictions.fields.restriction_type'))
                     ->formatStateUsing(fn ($state): string => __('backoffice.restrictions.types.'.($state?->value ?? $state)))
                     ->badge(),
+                Tables\Columns\TextColumn::make('user.status')
+                    ->label(__('backoffice.restrictions.fields.user_status'))
+                    ->state(fn (AccessRestrictionCase $record): string => $record->user?->status?->value ?? '—')
+                    ->formatStateUsing(function (string $state, AccessRestrictionCase $record): string {
+                        if (! $record->user instanceof User) {
+                            return '—';
+                        }
+
+                        return __('backoffice.statuses.'.UserResource::resolveStatusValue($state));
+                    })
+                    ->color(function (string $state, AccessRestrictionCase $record): string {
+                        if (! $record->user instanceof User) {
+                            return 'gray';
+                        }
+
+                        return match (UserResource::resolveStatusValue($state)) {
+                            UserStatus::Active->value => 'success',
+                            UserStatus::Banned->value => 'danger',
+                            UserStatus::Frozen->value => 'warning',
+                            UserStatus::PendingGdprDelete->value => 'info',
+                            UserStatus::Anonymized->value => 'gray',
+                            default => 'gray',
+                        };
+                    })
+                    ->badge(),
                 Tables\Columns\TextColumn::make('reason')
                     ->label(__('backoffice.restrictions.fields.reason'))
                     ->searchable(),
@@ -74,6 +104,8 @@ class RestrictedUserCasesTable extends Tables\TableComponent
                     ->placeholder('—')
                     ->dateTime(),
             ])
+            ->defaultPaginationPageOption(TablePaginationOption::defaultValue())
+            ->paginationPageOptions(TablePaginationOption::values())
             ->headerActions([
                 Action::make('downloadTemplate')
                     ->label(__('backoffice.restrictions.actions.download_template'))
@@ -122,7 +154,13 @@ class RestrictedUserCasesTable extends Tables\TableComponent
                             return;
                         }
 
-                        app(ImportAccessRestrictionCasesAction::class)->execute($csvFile, $actorUser);
+                        try {
+                            app(ImportAccessRestrictionCasesAction::class)->execute($csvFile, $actorUser);
+                        } catch (ValidationException $exception) {
+                            $this->notifyValidationFailure($exception);
+
+                            throw $exception;
+                        }
 
                         Notification::make()
                             ->success()
@@ -140,19 +178,25 @@ class RestrictedUserCasesTable extends Tables\TableComponent
                             return;
                         }
 
-                        app(UpsertAccessRestrictionCaseAction::class)->execute(
-                            restrictionCase: null,
-                            targetUser: filled($data['user_id'] ?? null) ? User::query()->find($data['user_id']) : null,
-                            actorUser: $actorUser,
-                            restrictionType: RestrictionType::from((string) $data['restriction_type']),
-                            reason: (string) $data['reason'],
-                            emails: $data['emails'] ?? [],
-                            phones: $data['phones'] ?? [],
-                            ips: $data['ips'] ?? [],
-                            banType: filled($data['ban_type'] ?? null) ? BanType::from((string) $data['ban_type']) : null,
-                            startsAt: $data['starts_at'] ?? null,
-                            endsAt: $data['ends_at'] ?? null,
-                        );
+                        try {
+                            app(UpsertAccessRestrictionCaseAction::class)->execute(
+                                restrictionCase: null,
+                                targetUser: filled($data['user_id'] ?? null) ? User::query()->find($data['user_id']) : null,
+                                actorUser: $actorUser,
+                                restrictionType: RestrictionType::from((string) $data['restriction_type']),
+                                reason: (string) $data['reason'],
+                                emails: $data['emails'] ?? [],
+                                phones: $data['phones'] ?? [],
+                                ips: $data['ips'] ?? [],
+                                banType: filled($data['ban_type'] ?? null) ? BanType::from((string) $data['ban_type']) : null,
+                                startsAt: $data['starts_at'] ?? null,
+                                endsAt: $data['ends_at'] ?? null,
+                            );
+                        } catch (ValidationException $exception) {
+                            $this->notifyValidationFailure($exception);
+
+                            throw $exception;
+                        }
 
                         Notification::make()
                             ->success()
@@ -166,6 +210,15 @@ class RestrictedUserCasesTable extends Tables\TableComponent
                     ->icon('heroicon-o-eye')
                     ->modalSubmitAction(false)
                     ->schema([
+                        Placeholder::make('user_status')
+                            ->label(__('backoffice.restrictions.fields.user_status'))
+                            ->content(function (AccessRestrictionCase $record): string {
+                                if (! $record->user instanceof User) {
+                                    return '—';
+                                }
+
+                                return __('backoffice.statuses.'.UserResource::resolveStatusValue($record->user->status));
+                            }),
                         Placeholder::make('reason')
                             ->label(__('backoffice.restrictions.fields.reason'))
                             ->content(fn (AccessRestrictionCase $record): string => $record->reason),
@@ -178,7 +231,43 @@ class RestrictedUserCasesTable extends Tables\TableComponent
                         Placeholder::make('ips')
                             ->label(__('backoffice.restrictions.fields.ips'))
                             ->content(fn (AccessRestrictionCase $record): string => $record->ips_summary ?: '—'),
+                        Placeholder::make('freeze_release_state')
+                            ->label(__('backoffice.restrictions.fields.freeze_release_state'))
+                            ->visible(fn (AccessRestrictionCase $record): bool => $record->restriction_type === RestrictionType::Freeze && $record->user instanceof User)
+                            ->content(function (AccessRestrictionCase $record): string {
+                                if (! $record->user instanceof User) {
+                                    return '—';
+                                }
+
+                                return $record->user->is_frozen
+                                    ? __('backoffice.restrictions.values.can_release_freeze')
+                                    : __('backoffice.restrictions.values.freeze_already_released');
+                            }),
                     ]),
+                Action::make('releaseFrozenUser')
+                    ->label(__('backoffice.restrictions.actions.release_frozen_user'))
+                    ->icon('heroicon-o-lock-open')
+                    ->color('success')
+                    ->visible(fn (AccessRestrictionCase $record): bool => $this->canReleaseFrozenUser($record))
+                    ->requiresConfirmation()
+                    ->action(function (AccessRestrictionCase $record): void {
+                        $actorUser = auth()->user();
+                        $targetUser = $record->user;
+
+                        if (! $actorUser instanceof User || ! $targetUser instanceof User || ! UserResource::canManageRecord($targetUser) || ! $targetUser->is_frozen) {
+                            return;
+                        }
+
+                        app(UnfreezeUserAction::class)->execute(
+                            targetUser: $targetUser,
+                            actorUser: $actorUser,
+                        );
+
+                        Notification::make()
+                            ->success()
+                            ->title(__('backoffice.users.notifications.unfrozen'))
+                            ->send();
+                    }),
                 Action::make('editCase')
                     ->label(__('backoffice.restrictions.actions.edit'))
                     ->icon('heroicon-o-pencil-square')
@@ -201,19 +290,25 @@ class RestrictedUserCasesTable extends Tables\TableComponent
                             return;
                         }
 
-                        app(UpsertAccessRestrictionCaseAction::class)->execute(
-                            restrictionCase: $record,
-                            targetUser: filled($data['user_id'] ?? null) ? User::query()->find($data['user_id']) : null,
-                            actorUser: $actorUser,
-                            restrictionType: RestrictionType::from((string) $data['restriction_type']),
-                            reason: (string) $data['reason'],
-                            emails: $data['emails'] ?? [],
-                            phones: $data['phones'] ?? [],
-                            ips: $data['ips'] ?? [],
-                            banType: filled($data['ban_type'] ?? null) ? BanType::from((string) $data['ban_type']) : null,
-                            startsAt: $data['starts_at'] ?? null,
-                            endsAt: $data['ends_at'] ?? null,
-                        );
+                        try {
+                            app(UpsertAccessRestrictionCaseAction::class)->execute(
+                                restrictionCase: $record,
+                                targetUser: filled($data['user_id'] ?? null) ? User::query()->find($data['user_id']) : null,
+                                actorUser: $actorUser,
+                                restrictionType: RestrictionType::from((string) $data['restriction_type']),
+                                reason: (string) $data['reason'],
+                                emails: $data['emails'] ?? [],
+                                phones: $data['phones'] ?? [],
+                                ips: $data['ips'] ?? [],
+                                banType: filled($data['ban_type'] ?? null) ? BanType::from((string) $data['ban_type']) : null,
+                                startsAt: $data['starts_at'] ?? null,
+                                endsAt: $data['ends_at'] ?? null,
+                            );
+                        } catch (ValidationException $exception) {
+                            $this->notifyValidationFailure($exception);
+
+                            throw $exception;
+                        }
 
                         Notification::make()
                             ->success()
@@ -290,6 +385,9 @@ class RestrictedUserCasesTable extends Tables\TableComponent
             DateTimePicker::make('ends_at')
                 ->label(__('backoffice.restrictions.fields.ends_at'))
                 ->seconds(false),
+            Placeholder::make('identifier_requirement')
+                ->label(__('backoffice.restrictions.fields.identifier_requirement'))
+                ->content(__('backoffice.restrictions.validation.minimum_identifier_types')),
             TagsInput::make('emails')
                 ->label(__('backoffice.restrictions.fields.emails'))
                 ->nestedRecursiveRules(['email']),
@@ -317,5 +415,27 @@ class RestrictedUserCasesTable extends Tables\TableComponent
             ->with(['user', 'identifiers'])
             ->currentlyActive()
             ->get();
+    }
+
+    private function canReleaseFrozenUser(AccessRestrictionCase $record): bool
+    {
+        return $record->restriction_type === RestrictionType::Freeze
+            && $record->user instanceof User
+            && $record->user->is_frozen
+            && UserResource::canManageRecord($record->user);
+    }
+
+    private function notifyValidationFailure(ValidationException $exception): void
+    {
+        $message = collect($exception->errors())
+            ->flatten()
+            ->filter(fn (mixed $value): bool => is_string($value) && filled($value))
+            ->first() ?? __('backoffice.restrictions.notifications.validation_failed');
+
+        Notification::make()
+            ->danger()
+            ->title(__('backoffice.restrictions.notifications.validation_failed'))
+            ->body($message)
+            ->send();
     }
 }
