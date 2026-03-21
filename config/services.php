@@ -38,4 +38,33 @@ return [
     'github' => [
         'token' => env('BOOST_GITHUB_TOKEN'), // Maps your ENV variable to the config key
     ],
+
+    'twilio' => [
+        'sid' => env('TWILIO_ACCOUNT_SID'),
+        'token' => env('TWILIO_AUTH_TOKEN'),
+        'verify_service_sid' => env('TWILIO_VERIFY_SERVICE_SID'),
+    ],
+
+    'payplus' => [
+        'base_url' => env('PAYPLUS_BASE_URL', 'https://restapidev.payplus.co.il/api/v1.0'),
+        'api_key' => env('PAYPLUS_API_KEY'),
+        'secret_key' => env('PAYPLUS_SECRET_KEY'),
+    ],
+
+    'posthog' => [
+        'key' => env('POSTHOG_KEY'),
+        'host' => env('POSTHOG_HOST', 'https://eu.i.posthog.com'),
+    ],
+
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
+    'facebook' => [
+        'client_id' => env('FACEBOOK_CLIENT_ID'),
+        'client_secret' => env('FACEBOOK_CLIENT_SECRET'),
+        'redirect' => env('FACEBOOK_REDIRECT_URI'),
+    ],
 ];

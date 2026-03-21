@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -24,10 +26,20 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        $email = fake()->unique()->safeEmail();
+        $phoneNumber = fake()->unique()->e164PhoneNumber();
+
         return [
             'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
+            'email' => $email,
+            'normalized_email' => str($email)->lower()->value(),
+            'phone_number' => $phoneNumber,
+            'normalized_phone_number' => preg_replace('/\D+/', '', $phoneNumber),
+            'locale' => 'he',
+            'role' => UserRole::User,
+            'status' => UserStatus::Active,
             'email_verified_at' => now(),
+            'phone_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
@@ -40,6 +52,13 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn (): array => [
+            'role' => UserRole::Admin,
         ]);
     }
 }

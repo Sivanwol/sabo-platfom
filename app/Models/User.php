@@ -2,31 +2,137 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\PersonaType;
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Foundation\Auth\Access\Authorizable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Lab404\Impersonate\Models\Impersonate;
+use Laravel\Passport\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use Authorizable;
+
+    use HasApiTokens;
+    use HasFactory;
+    use HasRoles;
+    use HasUuids;
+    use Impersonate;
+    use Notifiable;
+
+    protected $fillable = [
+        'email',
+        'normalized_email',
+        'name',
+        'phone_number',
+        'normalized_phone_number',
+        'locale',
+        'role',
+        'status',
+        'is_frozen',
+        'banned',
+        'blocked_from_login',
+        'deleted_at',
+        'deleted_by_user_id',
+        'anonymized_at',
+        'email_verified_at',
+        'phone_verified_at',
+        'frozen_at',
+        'frozen_until',
+        'frozen_reason',
+        'frozen_by_user_id',
+        'last_unfrozen_at',
+        'last_unfrozen_by_user_id',
+        'gdpr_delete_requested_at',
+        'gdpr_delete_execute_at',
+        'gdpr_delete_requested_by_user_id',
+        'persona_type',
+        'password',
+        'last_login_at',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
+            'role' => UserRole::class,
+            'status' => UserStatus::class,
+            'persona_type' => PersonaType::class,
+            'is_frozen' => 'boolean',
+            'banned' => 'boolean',
+            'blocked_from_login' => 'boolean',
+            'deleted_at' => 'datetime',
+            'anonymized_at' => 'datetime',
             'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
+            'frozen_at' => 'datetime',
+            'frozen_until' => 'datetime',
+            'last_unfrozen_at' => 'datetime',
+            'gdpr_delete_requested_at' => 'datetime',
+            'gdpr_delete_execute_at' => 'datetime',
+            'last_login_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $panel->getId() === 'backoffice'
+            && $this->role?->isBackoffice() === true
+            && $this->status?->allowsLogin() === true
+            && ! $this->blocked_from_login;
+    }
+
+    public function profile(): HasOne
+    {
+        return $this->hasOne(UserProfile::class);
+    }
+
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(RegistrationInvitation::class, 'email', 'email');
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(UserSubscription::class);
+    }
+
+    public function featureToggleTargets(): HasMany
+    {
+        return $this->hasMany(FeatureToggleTarget::class);
+    }
+
+    public function apiKeys(): HasMany
+    {
+        return $this->hasMany(ApiKey::class);
+    }
+
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(EntityAuditLog::class, 'actor_user_id');
+    }
+
+    public function shouldImpersonate(): bool
+    {
+        return $this->role?->isBackoffice() === true;
     }
 }
