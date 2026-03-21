@@ -3,10 +3,11 @@ import '../css/app.css';
 
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import { createRoot } from 'react-dom/client';
 import posthog from 'posthog-js';
+import { createRoot } from 'react-dom/client';
 
 const applicationName = import.meta.env.VITE_APP_NAME ?? 'Sabo';
+const pages = import.meta.glob('./Pages/**/*.tsx');
 
 if (import.meta.env.VITE_POSTHOG_KEY) {
     posthog.init(import.meta.env.VITE_POSTHOG_KEY, {
@@ -15,9 +16,9 @@ if (import.meta.env.VITE_POSTHOG_KEY) {
 }
 
 createInertiaApp({
-    title: (title) => `${title} | ${applicationName}`,
-    resolve: (name) =>
-        resolvePageComponent(`./Pages/${name}.jsx`, import.meta.glob('./Pages/**/*.jsx')),
+    title: (title: string) => `${title} | ${applicationName}`,
+    resolve: (name: string) =>
+        resolvePageComponent(`./Pages/${name}.tsx`, pages),
     setup({ el, App, props }) {
         createRoot(el).render(<App {...props} />);
     },

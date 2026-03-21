@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\Pages\Login;
 use App\Filament\Pages\Dashboard;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -23,12 +24,18 @@ class AdminPanelProvider extends PanelProvider
     {
         return $panel
             ->id('backoffice')
+            ->domain((string) config('platform.backoffice.domain'))
             ->path((string) config('platform.backoffice.path'))
-            ->login()
+            ->login(Login::class)
             ->passwordReset()
-            ->brandName(config('app.name'))
+            ->brandName(config('platform.name'))
             ->colors([
+                'danger' => Color::Rose,
+                'gray' => Color::Stone,
+                'info' => Color::Sky,
                 'primary' => Color::Amber,
+                'success' => Color::Emerald,
+                'warning' => Color::Amber,
             ])
             ->viteTheme('resources/css/app.css')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

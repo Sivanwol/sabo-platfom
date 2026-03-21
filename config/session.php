@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Str;
 
+$sessionDomain = env('SESSION_DOMAIN');
+
 return [
 
     /*
@@ -156,7 +158,10 @@ return [
     |
     */
 
-    'domain' => env('SESSION_DOMAIN'),
+    'domain' => match ($sessionDomain) {
+        null, '', 'null', 'false' => in_array(env('APP_DOMAIN'), ['localhost', '127.0.0.1'], true) ? null : env('APP_DOMAIN'),
+        default => $sessionDomain,
+    },
 
     /*
     |--------------------------------------------------------------------------

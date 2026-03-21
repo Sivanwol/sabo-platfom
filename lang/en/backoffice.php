@@ -1,9 +1,48 @@
 <?php
 
 return [
+    'auth' => [
+        'login' => [
+            'meta_title' => 'Back office login',
+            'headline' => 'A cleaner way into the Sabo back office',
+            'description' => 'Secure access for admin and support accounts only, with a calmer RTL-ready operations surface behind it.',
+            'multi_factor_headline' => 'One more verification step',
+            'multi_factor_description' => 'Complete the final authentication step to continue into the back office securely.',
+            'panel_eyebrow' => 'Secure entry',
+            'panel_title' => 'Sign in to your account',
+            'showcase_title' => 'Operate users, features, and visibility from one place',
+            'showcase_description' => 'The admin surface brings logs, feature control, and operational actions together in a single clear workspace.',
+            'showcase_core' => 'Sabo',
+            'showcase_cards' => [
+                'control_title' => 'Control',
+                'control_value' => 'Administrative access',
+                'flow_title' => 'Visibility',
+                'flow_value' => 'Live logs and operations',
+            ],
+            'showcase_points' => [
+                'User and role control in one surface',
+                'Feature flags, logs, and debug visibility in context',
+                'An RTL-friendly layout that feels deliberate rather than generic',
+            ],
+            'forgot_password' => 'Forgot your password?',
+            'fields' => [
+                'email_label' => 'Email address',
+                'email_placeholder' => 'name@example.com',
+                'password_label' => 'Password',
+                'password_placeholder' => 'Enter your password',
+                'remember_label' => 'Remember me',
+            ],
+        ],
+    ],
     'dashboard' => [
         'title' => 'Back Office Dashboard',
         'navigation' => 'Dashboard',
+        'coming_soon' => 'Coming soon',
+    ],
+    'loading' => [
+        'inline' => 'Loading the sign-in area',
+        'overlay_title' => 'Continuing to sign in',
+        'overlay_message' => 'You will be returned to the workspace in a moment.',
     ],
     'users' => [
         'navigation' => 'Users',
@@ -59,5 +98,8 @@ return [
         'backoffice_google_login' => 'Backoffice Google login',
         'backoffice_facebook_login' => 'Backoffice Facebook login',
         'api_debug_payload' => 'API debug payload',
+    ],
+    'design_system' => [
+        'doc_title' => 'Back-office design system',
     ],
 ];

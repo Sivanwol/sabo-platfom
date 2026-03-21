@@ -1,15 +1,22 @@
 <?php
 
 return [
+    'footer' => [
+        'created_by_prefix' => 'Designed and built by',
+        'created_by_label' => 'DevCo Solution',
+        'credit_by_label' => 'Credit by Sabo',
+    ],
     'home' => [
-        'eyebrow' => 'Platform',
-        'title' => 'Hebrew-first platform foundation',
-        'description' => 'The platform shell is active with RTL, translations, feature flags, and API infrastructure.',
+        'eyebrow' => 'Sabo Platform',
+        'title' => 'A Hebrew-first platform shell with a sharper operations layer',
+        'description' => 'Sabo is ready for RTL, feature controls, API infrastructure, and a back-office surface with one consistent visual language.',
         'primary_cta' => 'Open back office',
         'secondary_cta' => 'Test API ping',
-        'phone_auth' => 'Phone OTP authentication infrastructure is enabled behind feature controls.',
-        'admin_auth' => 'Back office authentication is restricted to email-based admin and support users.',
+        'phone_auth' => 'Phone OTP authentication is available behind feature controls and ready for the mobile flow.',
+        'admin_auth' => 'Back-office authentication is limited to email-based admin and support accounts.',
         'feature_on' => 'Feature enabled',
         'feature_off' => 'Feature disabled',
+        'insight_title' => 'Built to scale cleanly',
+        'insight_description' => 'Translations, logs, toggles, debug payloads, and API infrastructure stay aligned around a single source of truth.',
     ],
 ];

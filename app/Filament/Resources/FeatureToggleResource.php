@@ -79,8 +79,14 @@ class FeatureToggleResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('key')->label(__('backoffice.feature_toggles.fields.key'))->badge(),
-                IconColumn::make('enabled')->label(__('backoffice.feature_toggles.fields.enabled'))->boolean(),
+                TextColumn::make('key')
+                    ->label(__('backoffice.feature_toggles.fields.key'))
+                    ->formatStateUsing(fn (string $state): string => __('backoffice.feature_keys.'.$state))
+                    ->color('warning')
+                    ->badge(),
+                IconColumn::make('enabled')
+                    ->label(__('backoffice.feature_toggles.fields.enabled'))
+                    ->boolean(),
                 TextColumn::make('updated_at')->label(__('backoffice.feature_toggles.fields.updated_at'))->dateTime(),
             ])
             ->defaultSort('updated_at', 'desc');

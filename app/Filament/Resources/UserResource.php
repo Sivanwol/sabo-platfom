@@ -72,8 +72,27 @@ class UserResource extends Resource
                 TextColumn::make('name')->label(__('backoffice.users.fields.name'))->searchable(),
                 TextColumn::make('email')->label(__('backoffice.users.fields.email'))->searchable(),
                 TextColumn::make('phone_number')->label(__('backoffice.users.fields.phone_number')),
-                TextColumn::make('role')->label(__('backoffice.users.fields.role'))->badge(),
-                TextColumn::make('status')->label(__('backoffice.users.fields.status'))->badge(),
+                TextColumn::make('role')
+                    ->label(__('backoffice.users.fields.role'))
+                    ->formatStateUsing(fn (string $state): string => __('backoffice.roles.'.$state))
+                    ->color(fn (string $state): string => match ($state) {
+                        UserRole::Admin->value => 'warning',
+                        UserRole::Support->value => 'info',
+                        default => 'gray',
+                    })
+                    ->badge(),
+                TextColumn::make('status')
+                    ->label(__('backoffice.users.fields.status'))
+                    ->formatStateUsing(fn (string $state): string => __('backoffice.statuses.'.$state))
+                    ->color(fn (string $state): string => match ($state) {
+                        UserStatus::Active->value => 'success',
+                        UserStatus::Banned->value => 'danger',
+                        UserStatus::Frozen->value => 'warning',
+                        UserStatus::PendingGdprDelete->value => 'info',
+                        UserStatus::Anonymized->value => 'gray',
+                        default => 'gray',
+                    })
+                    ->badge(),
                 TextColumn::make('created_at')->label(__('backoffice.users.fields.created_at'))->dateTime(),
             ])
             ->defaultSort('created_at', 'desc');

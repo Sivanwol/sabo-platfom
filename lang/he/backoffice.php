@@ -1,9 +1,48 @@
 <?php
 
 return [
+    'auth' => [
+        'login' => [
+            'meta_title' => 'כניסה לבק אופיס',
+            'headline' => 'כניסה חכמה לבק אופיס של Sabo',
+            'description' => 'גישה מאובטחת לחשבונות אדמין ותמיכה בלבד, עם שכבת תפעול נקייה בעברית שמוכנה לעבודה יומיומית.',
+            'multi_factor_headline' => 'אימות נוסף לפני כניסה למערכת',
+            'multi_factor_description' => 'יש להשלים את שלב האימות האחרון כדי להמשיך לבק אופיס בצורה מאובטחת.',
+            'panel_eyebrow' => 'כניסה מאובטחת',
+            'panel_title' => 'התחברות לחשבון',
+            'showcase_title' => 'שליטה במשתמשים, פיצ׳רים ותפעול בלי עומס מיותר',
+            'showcase_description' => 'ממשק הניהול מאחד לוגים, בקרת גישה ופעולות תפעוליות בתוך סביבת עבודה אחת ברורה ואלגנטית.',
+            'showcase_core' => 'Sabo',
+            'showcase_cards' => [
+                'control_title' => 'בקרה',
+                'control_value' => 'גישה אדמיניסטרטיבית',
+                'flow_title' => 'שקיפות',
+                'flow_value' => 'לוגים ותפעול בזמן אמת',
+            ],
+            'showcase_points' => [
+                'ניהול משתמשים והרשאות מתוך מסך אחד',
+                'מעקב אחרי פיצ׳רים, לוגים ודיבאג במקום ברור',
+                'חוויית RTL רגועה, מהירה ומדויקת לעבודה שוטפת',
+            ],
+            'forgot_password' => 'שכחת את הסיסמה שלך?',
+            'fields' => [
+                'email_label' => 'כתובת דואר אלקטרוני',
+                'email_placeholder' => 'name@example.com',
+                'password_label' => 'סיסמה',
+                'password_placeholder' => 'הקלד/י את הסיסמה שלך',
+                'remember_label' => 'זכור אותי',
+            ],
+        ],
+    ],
     'dashboard' => [
         'title' => 'דשבורד בק אופיס',
         'navigation' => 'דשבורד',
+        'coming_soon' => 'בקרוב',
+    ],
+    'loading' => [
+        'inline' => 'טוען את אזור ההתחברות',
+        'overlay_title' => 'ממשיכים להתחברות',
+        'overlay_message' => 'עוד רגע נחזיר אותך למסך העבודה.',
     ],
     'users' => [
         'navigation' => 'משתמשים',
@@ -59,5 +98,8 @@ return [
         'backoffice_google_login' => 'התחברות Google לבק אופיס',
         'backoffice_facebook_login' => 'התחברות Facebook לבק אופיס',
         'api_debug_payload' => 'מידע דיבאג ל־API',
+    ],
+    'design_system' => [
+        'doc_title' => 'מערכת העיצוב של הבק אופיס',
     ],
 ];

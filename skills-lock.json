@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "skills": {
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "computedHash": "063a0e6448123cd359ad0044cc46b0e490cc7964d45ef4bb9fd842bd2ffbca67"
+    },
+    "laravel:config-env-storage": {
+      "source": "jpcaparas/superpowers-laravel",
+      "sourceType": "github",
+      "computedHash": "40287f7cf7d359496bd114114fdf3d19cf070c3cd1dacb8dca74bcb2b4002f2e"
+    },
+    "laravel:constants-and-configuration": {
+      "source": "jpcaparas/superpowers-laravel",
+      "sourceType": "github",
+      "computedHash": "9419a6b62795ae7c376ffa9491e8cfba6f03ae2d89ee54e0271d4fdcf1e31d7d"
+    },
+    "laravel:dependencies-trim-packages": {
+      "source": "jpcaparas/superpowers-laravel",
+      "sourceType": "github",
+      "computedHash": "893e0da02201adaf69e377dadd6a49617950593707a1c3a35e90a9f4204f1c99"
+    },
+    "laravel:documentation-best-practices": {
+      "source": "jpcaparas/superpowers-laravel",
+      "sourceType": "github",
+      "computedHash": "c99dd58915b50c81b970beb8554c05e472241c0f0831e2164593d3d2befb4566"
+    },
+    "laravel:form-requests": {
+      "source": "jpcaparas/superpowers-laravel",
+      "sourceType": "github",
+      "computedHash": "d1a9ce7e15137a3c24aff26f6705e60f188f808cf05bc5afe4d32c05e93e1ba1"
+    },
+    "laravel:migrations-and-factories": {
+      "source": "jpcaparas/superpowers-laravel",
+      "sourceType": "github",
+      "computedHash": "54a2dcd29a96f0f2d02ff4f3770b3ab7e652606900793881593c4eb13b85aa13"
+    },
+    "laravel:rate-limiting": {
+      "source": "jpcaparas/superpowers-laravel",
+      "sourceType": "github",
+      "computedHash": "85965b2c91afd3f5e4c9f0dc0606db8df9b1a425d0326675538aa5970e1ad97c"
+    },
+    "laravel:transactions-and-consistency": {
+      "source": "jpcaparas/superpowers-laravel",
+      "sourceType": "github",
+      "computedHash": "f91808235b57547502c696b0f6f651c3b41e41e752cbb812d0536ecf54a2cd5b"
+    },
+    "laravel:writing-plans": {
+      "source": "jpcaparas/superpowers-laravel",
+      "sourceType": "github",
+      "computedHash": "7bb9ae2c4c96ba9609256f44770131078798b52ccf17a1f0bca5ae9077fba34e"
+    },
+    "seo-audit": {
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github",
+      "computedHash": "ec3109d213dde1747614ad1112ef0e498e04b24e464538968e156dfbfadb2121"
+    }
+  }
+}

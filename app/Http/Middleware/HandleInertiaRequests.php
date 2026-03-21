@@ -28,8 +28,16 @@ class HandleInertiaRequests extends Middleware
             'app' => [
                 'locale' => $locale,
                 'fallbackLocale' => config('app.fallback_locale'),
-                'name' => config('app.name'),
+                'name' => config('platform.name'),
                 'rtl' => $locale === 'he',
+                'urls' => [
+                    'platform' => config('platform.url'),
+                    'backoffice' => $this->resolveBackofficeUrl(),
+                ],
+                'signature' => [
+                    'name' => config('platform.signature.name'),
+                    'url' => config('platform.signature.url'),
+                ],
             ],
             'auth' => [
                 'user' => $user === null ? null : [
@@ -63,5 +71,22 @@ class HandleInertiaRequests extends Middleware
     public function version(Request $request): ?string
     {
         return parent::version($request);
+    }
+
+    protected function resolveBackofficeUrl(): string
+    {
+        $platformUrl = (string) config('platform.url');
+        $scheme = parse_url($platformUrl, PHP_URL_SCHEME) ?: 'http';
+        $port = parse_url($platformUrl, PHP_URL_PORT);
+        $host = (string) config('platform.backoffice.domain');
+        $path = trim((string) config('platform.backoffice.path'), '/');
+
+        return sprintf(
+            '%s://%s%s%s',
+            $scheme,
+            $host,
+            $port === null ? '' : ':'.$port,
+            $path === '' ? '' : '/'.$path,
+        );
     }
 }
