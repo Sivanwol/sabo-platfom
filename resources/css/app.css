@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Heebo:wght@400;500;700;800&display=swap');
-@import 'tailwindcss';
+@import '../../vendor/filament/filament/resources/css/theme.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../vendor/filament/**/*.blade.php';
@@ -21,6 +21,8 @@ body {
 }
 
 :root {
+    color-scheme: light;
+
     --sabo-brand-primary: #da942f;
     --sabo-brand-primary-strong: #b66d16;
     --sabo-brand-primary-soft: #f4d9af;
@@ -72,11 +74,65 @@ body {
     --sabo-transition-soft: 240ms ease;
 }
 
+html.dark {
+    color-scheme: dark;
+
+    --sabo-brand-primary: #eab15c;
+    --sabo-brand-primary-strong: #f5ca82;
+    --sabo-brand-primary-soft: rgba(234, 177, 92, 0.16);
+    --sabo-brand-secondary: #f6e9d9;
+    --sabo-brand-secondary-soft: #c6b29c;
+    --sabo-brand-tertiary: #1d1712;
+
+    --sabo-surface-page: #120f0c;
+    --sabo-surface-page-strong: #18130f;
+    --sabo-surface-panel: rgba(27, 22, 17, 0.92);
+    --sabo-surface-panel-strong: rgba(34, 27, 21, 0.94);
+    --sabo-surface-soft: rgba(23, 18, 14, 0.82);
+    --sabo-surface-overlay: rgba(18, 14, 11, 0.9);
+
+    --sabo-text-strong: #f7ede1;
+    --sabo-text-primary: #ebdccd;
+    --sabo-text-secondary: #c7b29c;
+    --sabo-text-muted: #9d866f;
+    --sabo-text-on-brand: #17110d;
+
+    --sabo-border-soft: rgba(227, 190, 146, 0.1);
+    --sabo-border-default: rgba(227, 190, 146, 0.16);
+    --sabo-border-strong: rgba(234, 177, 92, 0.34);
+    --sabo-ring-focus: rgba(234, 177, 92, 0.22);
+
+    --sabo-status-success: #63c79e;
+    --sabo-status-success-soft: rgba(99, 199, 158, 0.16);
+    --sabo-status-warning: #efbf72;
+    --sabo-status-warning-soft: rgba(239, 191, 114, 0.18);
+    --sabo-status-danger: #ef8c9d;
+    --sabo-status-danger-soft: rgba(239, 140, 157, 0.16);
+    --sabo-status-info: #76b7ec;
+    --sabo-status-info-soft: rgba(118, 183, 236, 0.16);
+    --sabo-status-neutral: #d0b8a0;
+    --sabo-status-neutral-soft: rgba(208, 184, 160, 0.14);
+
+    --sabo-shadow-soft: 0 22px 42px -30px rgba(0, 0, 0, 0.52);
+    --sabo-shadow-panel: 0 44px 120px -68px rgba(0, 0, 0, 0.74);
+    --sabo-shadow-raised: 0 28px 56px -36px rgba(0, 0, 0, 0.6);
+    --sabo-shadow-pressed: 0 12px 24px -18px rgba(0, 0, 0, 0.45);
+    --sabo-glow-brand: 0 0 0 0.35rem rgba(234, 177, 92, 0.16);
+}
+
 body.fi-body.fi-panel-backoffice {
     background:
         radial-gradient(circle at top left, rgba(244, 181, 76, 0.2), transparent 26%),
         radial-gradient(circle at bottom right, rgba(227, 154, 45, 0.12), transparent 28%),
         linear-gradient(180deg, #fffdfa 0%, #f6efe5 100%);
+    color: var(--sabo-text-primary);
+}
+
+html.dark body.fi-body.fi-panel-backoffice {
+    background:
+        radial-gradient(circle at top left, rgba(234, 177, 92, 0.14), transparent 24%),
+        radial-gradient(circle at bottom right, rgba(90, 63, 36, 0.22), transparent 26%),
+        linear-gradient(180deg, #15110d 0%, #0f0c09 100%);
     color: var(--sabo-text-primary);
 }
 
@@ -107,6 +163,34 @@ body.fi-body.fi-panel-backoffice .fi-topbar {
         linear-gradient(180deg, rgba(255, 252, 247, 0.94), rgba(250, 243, 232, 0.88));
 }
 
+html.dark body.fi-body.fi-panel-backoffice .fi-sidebar,
+html.dark body.fi-body.fi-panel-backoffice .fi-topbar,
+html.dark body.fi-body.fi-panel-backoffice .fi-section,
+html.dark body.fi-body.fi-panel-backoffice .fi-dropdown-panel,
+html.dark body.fi-body.fi-panel-backoffice .fi-modal-window {
+    border-color: var(--sabo-border-soft);
+    background: var(--sabo-surface-panel);
+    color: var(--sabo-text-primary);
+}
+
+html.dark body.fi-body.fi-panel-backoffice .fi-sidebar,
+html.dark body.fi-body.fi-panel-backoffice .fi-topbar {
+    background:
+        linear-gradient(180deg, rgba(29, 23, 18, 0.94), rgba(18, 14, 11, 0.9));
+}
+
+html.dark body.fi-body.fi-panel-backoffice .fi-page-header-heading,
+html.dark body.fi-body.fi-panel-backoffice .fi-header-heading,
+html.dark body.fi-body.fi-panel-backoffice .fi-section-heading,
+html.dark body.fi-body.fi-panel-backoffice .fi-fo-field-wrp-label label,
+html.dark body.fi-body.fi-panel-backoffice .fi-fo-checkbox label,
+html.dark body.fi-body.fi-panel-backoffice .fi-fo-radio label,
+html.dark body.fi-body.fi-panel-backoffice .fi-fo-checkbox-list-option-label,
+html.dark body.fi-body.fi-panel-backoffice .fi-fo-repeater-item-label,
+html.dark body.fi-body.fi-panel-backoffice .fi-fo-field-wrp-helper-text {
+    color: var(--sabo-text-primary);
+}
+
 body.fi-body.fi-panel-backoffice .fi-page-header-heading,
 body.fi-body.fi-panel-backoffice .fi-header-heading,
 body.fi-body.fi-panel-backoffice .fi-section-heading {
@@ -120,6 +204,106 @@ body.fi-body.fi-panel-backoffice .fi-section {
 
 body.fi-body.fi-panel-backoffice .fi-section-content {
     color: var(--sabo-text-secondary);
+}
+
+body.fi-body.fi-panel-backoffice .fi-dropdown-list-item,
+body.fi-body.fi-panel-backoffice .fi-modal-close-btn {
+    border-radius: 0.95rem;
+    color: var(--sabo-text-primary);
+    transition:
+        background-color var(--sabo-transition-base),
+        color var(--sabo-transition-base),
+        border-color var(--sabo-transition-base);
+}
+
+body.fi-body.fi-panel-backoffice .fi-dropdown-list-item:hover,
+body.fi-body.fi-panel-backoffice .fi-modal-close-btn:hover {
+    background: rgba(244, 181, 76, 0.12);
+    color: var(--sabo-text-strong);
+}
+
+body.fi-body.fi-panel-backoffice .fi-dropdown-list-item-label,
+body.fi-body.fi-panel-backoffice .fi-dropdown-list-item-badge-placeholder {
+    color: inherit;
+}
+
+body.fi-body.fi-panel-backoffice .fi-no-database .fi-modal-window,
+body.fi-body.fi-panel-backoffice .fi-no-database .fi-modal-header,
+body.fi-body.fi-panel-backoffice .fi-no-database .fi-modal-content,
+body.fi-body.fi-panel-backoffice .fi-no-notification {
+    background: var(--sabo-surface-panel-strong);
+    color: var(--sabo-text-primary);
+}
+
+body.fi-body.fi-panel-backoffice .fi-no-database .fi-modal-heading,
+body.fi-body.fi-panel-backoffice .fi-no-notification-title {
+    color: var(--sabo-text-strong);
+}
+
+body.fi-body.fi-panel-backoffice .fi-no-database .fi-modal-description,
+body.fi-body.fi-panel-backoffice .fi-no-notification-date,
+body.fi-body.fi-panel-backoffice .fi-no-notification-body {
+    color: var(--sabo-text-secondary);
+}
+
+body.fi-body.fi-panel-backoffice .fi-no-database .fi-modal-icon-bg,
+body.fi-body.fi-panel-backoffice .fi-no-notification-icon {
+    background: var(--sabo-brand-primary-soft);
+    color: var(--sabo-brand-primary-strong);
+}
+
+body.fi-body.fi-panel-backoffice .fi-sidebar-item-btn,
+body.fi-body.fi-panel-backoffice .fi-sidebar-group-button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+body.fi-body.fi-panel-backoffice .fi-sidebar-item-label,
+body.fi-body.fi-panel-backoffice .fi-sidebar-group-button-label {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+body.fi-body.fi-panel-backoffice .fi-icon.fi-size-xs {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+body.fi-body.fi-panel-backoffice .fi-icon.fi-size-sm {
+    width: 1rem;
+    height: 1rem;
+}
+
+body.fi-body.fi-panel-backoffice .fi-icon.fi-size-md,
+body.fi-body.fi-panel-backoffice .fi-icon.fi-size-base {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+body.fi-body.fi-panel-backoffice .fi-icon.fi-size-lg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+body.fi-body.fi-panel-backoffice .fi-icon.fi-size-xl {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+body.fi-body.fi-panel-backoffice .fi-sidebar-item-icon,
+body.fi-body.fi-panel-backoffice .fi-sidebar-group-button-icon,
+body.fi-body.fi-panel-backoffice .fi-topbar .fi-icon,
+body.fi-body.fi-panel-backoffice .fi-page-header .fi-icon,
+body.fi-body.fi-panel-backoffice .fi-btn .fi-icon,
+body.fi-body.fi-panel-backoffice .fi-icon-btn .fi-icon {
+    display: block;
+    flex: none;
+    min-width: 1rem;
+    min-height: 1rem;
+    max-width: 1.5rem;
+    max-height: 1.5rem;
 }
 
 body.fi-body.fi-panel-backoffice .fi-fo-field-wrp-label label,
@@ -175,6 +359,30 @@ body.fi-body.fi-panel-backoffice textarea.fi-input::placeholder {
     color: var(--sabo-text-muted);
 }
 
+html.dark body.fi-body.fi-panel-backoffice .fi-input-wrp,
+html.dark body.fi-body.fi-panel-backoffice .fi-select-input,
+html.dark body.fi-body.fi-panel-backoffice textarea.fi-input,
+html.dark body.fi-body.fi-panel-backoffice .fi-fo-checkbox,
+html.dark body.fi-body.fi-panel-backoffice .fi-fo-radio {
+    border-color: rgba(227, 190, 146, 0.18);
+    background: rgba(24, 19, 15, 0.98);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+html.dark body.fi-body.fi-panel-backoffice .fi-input-wrp:hover,
+html.dark body.fi-body.fi-panel-backoffice .fi-select-input:hover,
+html.dark body.fi-body.fi-panel-backoffice textarea.fi-input:hover {
+    border-color: rgba(234, 177, 92, 0.32);
+    background: rgba(29, 23, 18, 0.98);
+}
+
+html.dark body.fi-body.fi-panel-backoffice .fi-input-wrp:focus-within,
+html.dark body.fi-body.fi-panel-backoffice .fi-select-input:focus-within,
+html.dark body.fi-body.fi-panel-backoffice textarea.fi-input:focus {
+    border-color: rgba(234, 177, 92, 0.44);
+    background: rgba(33, 26, 20, 0.98);
+}
+
 body.fi-body.fi-panel-backoffice .fi-icon-btn,
 body.fi-body.fi-panel-backoffice .fi-btn {
     transition:
@@ -206,6 +414,11 @@ body.fi-body.fi-panel-backoffice .fi-icon-btn {
     border-radius: 0.85rem;
 }
 
+html.dark body.fi-body.fi-panel-backoffice .fi-icon-btn,
+html.dark body.fi-body.fi-panel-backoffice .fi-btn {
+    color: var(--sabo-text-primary);
+}
+
 body.fi-body.fi-panel-backoffice .fi-badge {
     border-radius: 9999px;
     font-weight: 700;
@@ -229,6 +442,36 @@ body.fi-body.fi-panel-backoffice .fi-ta-header,
 body.fi-body.fi-panel-backoffice .fi-ta-filters,
 body.fi-body.fi-panel-backoffice .fi-ta-toolbar {
     background: linear-gradient(180deg, rgba(255, 251, 245, 0.98), rgba(248, 240, 229, 0.9));
+}
+
+html.dark body.fi-body.fi-panel-backoffice .fi-ta,
+html.dark body.fi-body.fi-panel-backoffice .fi-ta table {
+    background: var(--sabo-surface-panel-strong);
+}
+
+html.dark body.fi-body.fi-panel-backoffice .fi-ta-header,
+html.dark body.fi-body.fi-panel-backoffice .fi-ta-filters,
+html.dark body.fi-body.fi-panel-backoffice .fi-ta-toolbar {
+    background: linear-gradient(180deg, rgba(31, 24, 18, 0.98), rgba(23, 18, 14, 0.92));
+}
+
+html.dark body.fi-body.fi-panel-backoffice .fi-ta thead th {
+    color: var(--sabo-text-secondary);
+}
+
+html.dark body.fi-body.fi-panel-backoffice .fi-ta tbody td {
+    color: var(--sabo-text-primary);
+}
+
+html.dark body.fi-body.fi-panel-backoffice .fi-ta tbody tr:hover {
+    background: rgba(234, 177, 92, 0.08);
+}
+
+html.dark body.fi-body.fi-panel-backoffice .fi-pagination-item button,
+html.dark body.fi-body.fi-panel-backoffice .fi-pagination-item span {
+    border-color: rgba(227, 190, 146, 0.14);
+    background: rgba(24, 19, 15, 0.96);
+    color: var(--sabo-text-primary);
 }
 
 body.fi-body.fi-panel-backoffice .fi-ta table {
@@ -269,6 +512,13 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
         linear-gradient(180deg, #fffdfa 0%, #f6efe5 100%);
 }
 
+html.dark body.fi-body.fi-panel-backoffice.sabo-auth-body {
+    background:
+        radial-gradient(circle at top left, rgba(234, 177, 92, 0.16), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(93, 67, 38, 0.18), transparent 30%),
+        linear-gradient(180deg, #15110d 0%, #0f0c09 100%);
+}
+
 .sabo-auth-shell {
     display: flex;
     min-height: calc(100vh - 2.5rem);
@@ -293,6 +543,21 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
     background: var(--sabo-surface-panel);
     box-shadow: var(--sabo-shadow-panel);
     backdrop-filter: var(--sabo-blur-surface);
+}
+
+html.dark .sabo-auth-copy,
+html.dark .sabo-auth-showcase,
+html.dark .sabo-auth-panel,
+html.dark .sabo-dashboard-placeholder,
+html.dark .sabo-loading-overlay__card {
+    background: linear-gradient(180deg, rgba(28, 22, 17, 0.96), rgba(19, 15, 12, 0.94));
+}
+
+html.dark .sabo-auth-copy::before,
+html.dark .sabo-auth-showcase::before {
+    background:
+        radial-gradient(circle at top left, rgba(234, 177, 92, 0.14), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(106, 78, 47, 0.14), transparent 30%);
 }
 
 .sabo-auth-copy::before,
@@ -379,7 +644,7 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
 
 .sabo-auth-panel__eyebrow,
 .sabo-kicker {
-    color: var(--sabo-brand-primary-strong);
+    color: #9b5710;
     font-size: 0.82rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -400,10 +665,10 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
     justify-content: center;
     min-height: 2.6rem;
     padding: 0.6rem 1rem;
-    border: 1px solid rgba(218, 148, 47, 0.18);
+    border: 1px solid rgba(181, 109, 22, 0.22);
     border-radius: 9999px;
-    background: rgba(255, 247, 233, 0.88);
-    color: var(--sabo-brand-primary-strong);
+    background: rgba(255, 244, 224, 0.98);
+    color: #7d430c;
     font-size: 0.92rem;
     font-weight: 700;
     text-decoration: none;
@@ -414,9 +679,20 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
 }
 
 .sabo-auth-panel__link:hover {
-    background: rgba(255, 243, 219, 0.98);
-    color: var(--sabo-text-strong);
+    background: rgba(255, 236, 205, 1);
+    color: #4b2d16;
     transform: translateY(-1px);
+}
+
+html.dark .sabo-auth-panel__link {
+    border-color: rgba(234, 177, 92, 0.34);
+    background: rgba(78, 52, 28, 0.88);
+    color: #ffe2b3;
+}
+
+html.dark .sabo-auth-panel__link:hover {
+    background: rgba(109, 72, 37, 0.96);
+    color: #fff4de;
 }
 
 .sabo-auth-panel .fi-sc {
@@ -427,6 +703,10 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
 .sabo-auth-panel .fi-fo-checkbox label {
     color: var(--sabo-text-primary);
     font-weight: 700;
+}
+
+.sabo-auth-panel .fi-fo-field-wrp-label {
+    margin-bottom: 0.35rem;
 }
 
 .sabo-auth-panel .fi-input-wrp {
@@ -469,6 +749,7 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
     min-width: 0;
     min-height: 3.45rem;
     padding-inline: 1rem 4rem;
+    background: transparent;
     color: var(--sabo-text-strong);
     font-size: 1rem;
     line-height: 1.5;
@@ -478,6 +759,87 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
 .sabo-auth-panel .fi-input::placeholder {
     color: var(--sabo-text-muted);
     white-space: nowrap;
+}
+
+html.dark .sabo-auth-panel .fi-fo-field-wrp-label label,
+html.dark .sabo-auth-panel .fi-fo-checkbox label,
+html.dark .sabo-auth-panel__eyebrow,
+html.dark .sabo-auth-panel__title,
+html.dark .sabo-auth-copy__title,
+html.dark .sabo-auth-wordmark,
+html.dark .sabo-auth-showcase__title,
+html.dark .sabo-auth-copy__description,
+html.dark .sabo-auth-showcase__description,
+html.dark .sabo-auth-showcase__list li {
+    color: #f2e5d8;
+}
+
+html.dark .sabo-auth-panel .fi-input-wrp {
+    border-color: rgba(234, 177, 92, 0.28);
+    background: linear-gradient(180deg, rgba(45, 32, 24, 0.98), rgba(29, 21, 16, 0.96));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 245, 230, 0.06),
+        0 12px 28px -20px rgba(0, 0, 0, 0.44);
+}
+
+html.dark .sabo-auth-panel .fi-input-wrp:hover {
+    border-color: rgba(234, 177, 92, 0.42);
+    background: linear-gradient(180deg, rgba(55, 39, 29, 0.99), rgba(36, 26, 20, 0.98));
+}
+
+html.dark .sabo-auth-panel .fi-input-wrp:focus-within {
+    border-color: rgba(234, 177, 92, 0.58);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 245, 230, 0.08),
+        0 0 0 0.24rem rgba(234, 177, 92, 0.18),
+        0 18px 28px -22px rgba(0, 0, 0, 0.42);
+}
+
+html.dark .sabo-auth-panel .fi-input,
+html.dark .sabo-auth-panel .fi-input::placeholder,
+html.dark .sabo-auth-panel .fi-icon-btn {
+    color: #e9d8c1;
+}
+
+html.dark .sabo-auth-panel .fi-input {
+    color: #fff1dd !important;
+    -webkit-text-fill-color: #fff1dd !important;
+    caret-color: #fff1dd;
+}
+
+html.dark .sabo-auth-panel .fi-input::placeholder {
+    color: #baa086 !important;
+    opacity: 1;
+}
+
+html.dark .sabo-auth-panel .fi-input-wrp-suffix,
+html.dark .sabo-auth-panel .fi-input-wrp-prefix,
+html.dark .sabo-auth-panel .fi-input-wrp-actions,
+html.dark .sabo-auth-panel .fi-icon-btn {
+    color: #f2d8b1;
+}
+
+html.dark .sabo-auth-panel .fi-icon-btn:hover {
+    color: #fff6e8;
+    background: rgba(111, 77, 43, 0.62);
+}
+
+html.dark .sabo-auth-panel .fi-checkbox-input {
+    border-color: rgba(234, 177, 92, 0.32);
+    background: linear-gradient(180deg, rgba(250, 245, 237, 0.98), rgba(239, 229, 214, 0.96));
+}
+
+html.dark .sabo-auth-panel .fi-checkbox-input:hover {
+    border-color: rgba(234, 177, 92, 0.46);
+}
+
+html.dark .sabo-auth-panel input:-webkit-autofill,
+html.dark .sabo-auth-panel input:-webkit-autofill:hover,
+html.dark .sabo-auth-panel input:-webkit-autofill:focus,
+html.dark .sabo-auth-panel input:-webkit-autofill:active {
+    -webkit-text-fill-color: #fff1dd !important;
+    box-shadow: 0 0 0 1000px #2b1f17 inset !important;
+    caret-color: #fff1dd;
 }
 
 .sabo-auth-panel .fi-input-wrp-suffix {
@@ -688,6 +1050,10 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
     height: 1rem;
 }
 
+.sabo-auth-panel .fi-ac-btn-action .fi-loading-indicator {
+    display: none !important;
+}
+
 .sabo-dashboard-placeholder {
     display: grid;
     min-height: 55vh;
@@ -756,6 +1122,17 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
     text-align: center;
 }
 
+html.dark .sabo-auth-panel .fi-ac-btn-action {
+    border-color: rgba(234, 177, 92, 0.26);
+    background: linear-gradient(180deg, #f1b95b 0%, #d98f24 100%);
+    color: #1b120d;
+}
+
+html.dark .sabo-auth-panel .fi-ac-btn-action:hover {
+    background: linear-gradient(180deg, #f6c774 0%, #e29a30 100%);
+    color: #120c08;
+}
+
 .sabo-auth-panel .fi-fo-checkbox label {
     font-weight: 600;
 }
@@ -770,6 +1147,12 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
     background:
         radial-gradient(circle at top, rgba(255, 232, 180, 0.75), transparent 30%),
         linear-gradient(180deg, rgba(255, 253, 249, 0.96), rgba(248, 239, 227, 0.92));
+}
+
+html.dark .sabo-auth-showcase {
+    background:
+        radial-gradient(circle at top, rgba(234, 177, 92, 0.18), transparent 28%),
+        linear-gradient(180deg, rgba(32, 24, 18, 0.98), rgba(17, 13, 11, 0.96));
 }
 
 .sabo-auth-showcase__copy {
@@ -806,6 +1189,16 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
         inset 0 -24px 48px -36px rgba(212, 144, 44, 0.2);
 }
 
+html.dark .sabo-auth-showcase__visual {
+    background:
+        radial-gradient(circle at 16% 88%, rgba(234, 177, 92, 0.4), transparent 22%),
+        radial-gradient(circle at 80% 15%, rgba(255, 229, 185, 0.16), transparent 26%),
+        linear-gradient(140deg, rgba(45, 35, 27, 0.98), rgba(28, 22, 18, 0.96) 55%, rgba(18, 14, 11, 0.98));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        inset 0 -24px 48px -36px rgba(0, 0, 0, 0.34);
+}
+
 .sabo-auth-showcase__glow {
     position: absolute;
     inset: auto 50% 2rem auto;
@@ -830,6 +1223,12 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
     color: var(--sabo-text-secondary);
     backdrop-filter: blur(14px);
     box-shadow: 0 24px 45px -30px rgba(80, 50, 26, 0.4);
+}
+
+html.dark .sabo-auth-showcase__card {
+    border-color: rgba(255, 248, 238, 0.4);
+    background: rgba(255, 249, 241, 0.92);
+    color: #6e5746;
 }
 
 .sabo-auth-showcase__card strong {
@@ -872,6 +1271,11 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
     letter-spacing: 0.06em;
     transform: translate(-50%, -50%) rotate(-10deg);
     box-shadow: 0 35px 50px -30px rgba(80, 50, 26, 0.52);
+}
+
+html.dark .sabo-auth-showcase__core {
+    background: linear-gradient(180deg, rgba(250, 222, 170, 0.98), rgba(232, 174, 82, 0.95));
+    color: #1c140f;
 }
 
 .sabo-auth-showcase__list {
@@ -1027,12 +1431,36 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
     padding: 0.9rem 1.45rem;
     border: 1px solid var(--sabo-border-soft);
     border-radius: 9999px;
-    background: rgba(255, 250, 243, 0.86);
-    color: var(--sabo-text-secondary);
+    background: rgba(255, 250, 243, 0.96);
+    color: #5c3c1f;
     font-size: 0.95rem;
     text-align: center;
     box-shadow: 0 16px 40px -28px rgba(80, 50, 26, 0.3);
     backdrop-filter: blur(14px);
+}
+
+html.dark .sabo-signature-footer {
+    border-color: rgba(234, 177, 92, 0.22);
+    background: rgba(17, 13, 10, 0.94);
+    color: #edd8c1;
+    box-shadow: 0 24px 44px -34px rgba(0, 0, 0, 0.56);
+}
+
+html.dark .sabo-signature-footer a {
+    color: #ffd998;
+}
+
+html.dark .sabo-signature-footer a:hover {
+    color: #fff4df;
+}
+
+html.dark .sabo-signature-footer__divider {
+    color: rgba(234, 177, 92, 0.54);
+}
+
+html.dark .sabo-signature-footer__credit,
+html.dark .sabo-signature-footer time {
+    color: #e6d6c4;
 }
 
 .sabo-signature-footer a {
@@ -1052,8 +1480,13 @@ body.fi-body.fi-panel-backoffice.sabo-auth-body {
 
 .sabo-signature-footer__credit,
 .sabo-signature-footer time {
-    color: var(--sabo-text-primary);
+    color: #3f2714;
     font-weight: 600;
+}
+
+html.dark .sabo-signature-footer__credit,
+html.dark .sabo-signature-footer time {
+    color: #fff1dd;
 }
 
 .sabo-platform-shell {

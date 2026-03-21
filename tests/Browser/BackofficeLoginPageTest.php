@@ -161,8 +161,62 @@ class BackofficeLoginPageTest extends DuskTestCase
                 ->type('password', BackofficeUsersSeeder::INITIAL_PASSWORD)
                 ->press(__('pages/auth/login.form.actions.authenticate.label'))
                 ->waitFor('@backoffice-dashboard-placeholder')
-                ->assertPathIs('/')
+                ->assertPathIs('/dashboard')
                 ->assertSee(__('backoffice.dashboard.coming_soon'));
+        });
+    }
+
+    #[Test]
+    public function backoffice_dashboard_uses_normal_sized_navigation_icons(): void
+    {
+        $email = 'admin@'.parse_url('https://'.config('platform.seeding.backoffice_user_domain'), PHP_URL_HOST);
+
+        $this->browse(function (Browser $browser) use ($email) {
+            $browser
+                ->visit('http://'.config('platform.backoffice.domain').':8891/login')
+                ->waitFor('input[type="email"]')
+                ->type('email', $email)
+                ->type('password', BackofficeUsersSeeder::INITIAL_PASSWORD)
+                ->press(__('pages/auth/login.form.actions.authenticate.label'))
+                ->waitFor('@backoffice-dashboard-placeholder');
+
+            $iconMetrics = $browser->script(<<<'JS'
+                return [(() => {
+                    const icons = [...document.querySelectorAll('.fi-sidebar-item-icon')];
+
+                    if (icons.length === 0) {
+                        return JSON.stringify({});
+                    }
+
+                    const sizes = icons.map((icon) => {
+                        const rect = icon.getBoundingClientRect();
+
+                        return {
+                            width: rect.width,
+                            height: rect.height,
+                        };
+                    });
+
+                    return JSON.stringify({
+                        maxWidth: Math.max(...sizes.map((size) => size.width)),
+                        maxHeight: Math.max(...sizes.map((size) => size.height)),
+                    });
+                })()];
+            JS);
+
+            $rawMetrics = $iconMetrics[0];
+
+            if (is_array($rawMetrics)) {
+                $rawMetrics = $rawMetrics[0] ?? $rawMetrics;
+            }
+
+            $metrics = is_string($rawMetrics)
+                ? json_decode($rawMetrics, true, flags: JSON_THROW_ON_ERROR)
+                : $rawMetrics;
+
+            $this->assertIsArray($metrics);
+            $this->assertLessThan(32, $metrics['maxWidth']);
+            $this->assertLessThan(32, $metrics['maxHeight']);
         });
     }
 }

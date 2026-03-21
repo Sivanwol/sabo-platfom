@@ -74,8 +74,8 @@ class UserResource extends Resource
                 TextColumn::make('phone_number')->label(__('backoffice.users.fields.phone_number')),
                 TextColumn::make('role')
                     ->label(__('backoffice.users.fields.role'))
-                    ->formatStateUsing(fn (string $state): string => __('backoffice.roles.'.$state))
-                    ->color(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn (UserRole|string|null $state): string => __('backoffice.roles.'.self::resolveRoleValue($state)))
+                    ->color(fn (UserRole|string|null $state): string => match (self::resolveRoleValue($state)) {
                         UserRole::Admin->value => 'warning',
                         UserRole::Support->value => 'info',
                         default => 'gray',
@@ -83,8 +83,8 @@ class UserResource extends Resource
                     ->badge(),
                 TextColumn::make('status')
                     ->label(__('backoffice.users.fields.status'))
-                    ->formatStateUsing(fn (string $state): string => __('backoffice.statuses.'.$state))
-                    ->color(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn (UserStatus|string|null $state): string => __('backoffice.statuses.'.self::resolveStatusValue($state)))
+                    ->color(fn (UserStatus|string|null $state): string => match (self::resolveStatusValue($state)) {
                         UserStatus::Active->value => 'success',
                         UserStatus::Banned->value => 'danger',
                         UserStatus::Frozen->value => 'warning',
@@ -108,5 +108,23 @@ class UserResource extends Resource
             'create' => CreateUser::route('/create'),
             'edit' => EditUser::route('/{record}/edit'),
         ];
+    }
+
+    private static function resolveRoleValue(UserRole|string|null $state): string
+    {
+        if ($state instanceof UserRole) {
+            return $state->value;
+        }
+
+        return $state ?? UserRole::User->value;
+    }
+
+    private static function resolveStatusValue(UserStatus|string|null $state): string
+    {
+        if ($state instanceof UserStatus) {
+            return $state->value;
+        }
+
+        return $state ?? UserStatus::Active->value;
     }
 }

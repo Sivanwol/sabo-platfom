@@ -11,6 +11,8 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -29,6 +31,7 @@ class AdminPanelProvider extends PanelProvider
             ->login(Login::class)
             ->passwordReset()
             ->brandName(config('platform.name'))
+            ->homeUrl(fn (): string => Dashboard::getUrl(panel: 'backoffice'))
             ->colors([
                 'danger' => Color::Rose,
                 'gray' => Color::Stone,
@@ -48,6 +51,10 @@ class AdminPanelProvider extends PanelProvider
             ->spa(false)
             ->databaseNotifications()
             ->sidebarCollapsibleOnDesktop()
+            ->renderHook(
+                PanelsRenderHook::FOOTER,
+                fn (): View => view('components.app-signature-footer'),
+            )
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

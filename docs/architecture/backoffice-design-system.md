@@ -29,6 +29,16 @@ The back office must feel like a single professional product, not default Filame
 - `--sabo-surface-soft`: low-contrast support surface
 - `--sabo-surface-overlay`: overlay surface for drawers and dialogs
 
+### Theme Modes
+
+- Light mode remains the default operational palette.
+- Dark mode uses a dedicated token map and may not reuse the light palette with only inverted text.
+- Theme switching must update page background, sidebar, topbar, cards, tables, dropdowns, notification drawers, auth shells, and overlays together.
+- Filament theme switching is driven by the `html.dark` class, so every back-office override must support both neutral and dark tokens through that selector.
+- Reliability rule: dark mode may not place foreground and background colors from the same immediate tone neighborhood on top of each other. Surfaces, borders, helper text, and inactive UI must keep intentional step separation.
+- The same reliability rule applies to light mode: bright-on-bright and dark-on-dark combinations are not acceptable even if they technically use different brand hues.
+- Auth screens in dark mode must keep form controls visually opposite from the page background. Input shells, autofill states, placeholders, reveal controls, and remembered-state controls must remain readable without relying on browser defaults.
+
 ### Text Tokens
 
 - `--sabo-text-strong`
@@ -111,6 +121,7 @@ Each status token needs:
 - Primary actions are centered on auth screens
 - Secondary actions use quieter fills or outlines
 - Text-link styling should be reserved for tertiary actions only
+- Filament internal loading spinners may not remain visible on auth buttons while idle. The back-office auth flow uses the dedicated overlay/inline loading system only when the submit action is actually in flight.
 
 ### Inputs
 
@@ -118,6 +129,14 @@ Each status token needs:
 - Focus states require border change and ring support
 - Labels must stay visually separate from placeholders
 - Password reveal controls must always be localized
+- Browser autofill colors may not override the token system on auth screens. Dark mode must explicitly restyle autofill so text and surface contrast remain stable.
+
+### Footer Signature
+
+- The back-office signature footer is shared across login, dashboard, and resource screens.
+- Footer wording must stay consistent across the panel and is rendered through the panel footer hook, not duplicated per page.
+- Footer link treatment must remain readable in both light and dark modes.
+- Footer copy and separators must use explicit contrast values; decorative amber is not allowed to reduce legibility of legal or attribution text.
 
 ### Selects and Multi-Selects
 
@@ -137,6 +156,13 @@ Each status token needs:
 - Sorting controls must have explicit affordances
 - Empty states must look deliberate, not like blank whitespace
 - Custom JavaScript data grids use TanStack Table
+- Dark-mode table headers, toolbars, row hover states, and badges must use dedicated contrast values rather than inheriting the light-mode palette.
+
+### Dropdowns and Notifications
+
+- Dropdown menus must define surface, text, hover, and border contrast in both light and dark modes.
+- Notification drawers and empty states must define their own icon container, heading, description, close-button, and card colors.
+- White-on-white and dark-on-dark combinations are design-system failures, not acceptable defaults.
 
 ### Filters, Tabs, Modals, Drawers
 

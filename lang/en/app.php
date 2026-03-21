@@ -2,9 +2,10 @@
 
 return [
     'footer' => [
-        'created_by_prefix' => 'Designed and built by',
+        'created_by_prefix' => 'Built by',
         'created_by_label' => 'DevCo Solution',
-        'credit_by_label' => 'Credit by Sabo',
+        'rights_reserved_prefix' => 'Kol Azhuyot Shmurot Le',
+        'trademark_symbol' => '®',
     ],
     'home' => [
         'eyebrow' => 'Sabo Platform',

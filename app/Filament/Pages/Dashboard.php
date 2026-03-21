@@ -2,13 +2,13 @@
 
 namespace App\Filament\Pages;
 
-use Filament\Facades\Filament;
-use Filament\Pages\Dashboard as BaseDashboard;
-use Filament\Panel;
+use Filament\Pages\Page;
 
-class Dashboard extends BaseDashboard
+class Dashboard extends Page
 {
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar-square';
+
+    protected static ?int $navigationSort = -2;
 
     protected string $view = 'filament.pages.dashboard';
 
@@ -20,12 +20,5 @@ class Dashboard extends BaseDashboard
     public static function getNavigationLabel(): string
     {
         return __('backoffice.dashboard.navigation');
-    }
-
-    public static function getRouteName(?Panel $panel = null): string
-    {
-        $panel ??= Filament::getCurrentOrDefaultPanel();
-
-        return $panel->generateRouteName('home');
     }
 }

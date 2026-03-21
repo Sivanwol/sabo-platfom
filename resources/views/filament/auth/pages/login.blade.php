@@ -96,8 +96,6 @@
             </aside>
         </section>
 
-        <x-app-signature-footer />
-
         <x-backoffice.loading-overlay
             dusk="backoffice-overlay-loading"
             wire:loading.flex

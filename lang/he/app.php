@@ -2,9 +2,10 @@
 
 return [
     'footer' => [
-        'created_by_prefix' => 'נוצר, עוצב ופותח על ידי',
+        'created_by_prefix' => 'נוצר ופותח על ידי',
         'created_by_label' => 'DevCo Solution',
-        'credit_by_label' => 'Credit by Sabo',
+        'rights_reserved_prefix' => 'כל הזכויות שמורים',
+        'trademark_symbol' => '®',
     ],
     'home' => [
         'eyebrow' => 'Sabo Platform',
