@@ -1,0 +1,41 @@
+{
+    "agents": [
+        "claude_code",
+        "codex",
+        "opencode"
+    ],
+    "guidelines": true,
+    "herd_mcp": false,
+    "mcp": true,
+    "nightwatch_mcp": false,
+    "sail": false,
+    "skills": [
+        "eloquent-best-practices",
+        "laravel-actions",
+        "laravel-architecture",
+        "laravel-best-practices",
+        "laravel-dtos",
+        "laravel-enums",
+        "laravel-iterating-on-code",
+        "laravel-jobs",
+        "laravel-multi-tenancy",
+        "laravel-performance-caching",
+        "laravel-performance-eager-loading",
+        "laravel-permission-development",
+        "laravel-policies",
+        "laravel-providers",
+        "laravel-quality",
+        "laravel-query-builders",
+        "laravel-security",
+        "laravel-security-audit",
+        "laravel-specialist",
+        "laravel-testing",
+        "laravel-validation",
+        "php-best-practices",
+        "php-fundamentals",
+        "php-modernization",
+        "php-pro",
+        "sentry-php-sdk",
+        "technical-debt-manager-php-laravel"
+    ]
+}
