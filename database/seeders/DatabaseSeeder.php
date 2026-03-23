@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             BackofficeUsersSeeder::class,
             LicenseTypeSeeder::class,
             VehicleTypeSeeder::class,
+            BusinessTypeSeeder::class,
         ]);
     }
 }

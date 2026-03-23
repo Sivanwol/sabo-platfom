@@ -250,6 +250,57 @@ return [
             'updated_at' => 'Updated at',
         ],
     ],
+    'business_types' => [
+        'navigation' => 'Business Types',
+        'singular' => 'Business Type',
+        'plural' => 'Business Types',
+        'fields' => [
+            'name' => 'Name',
+            'created_at' => 'Created at',
+            'linked_businesses_count' => 'Linked businesses',
+            'csv_file' => 'CSV file',
+        ],
+        'actions' => [
+            'create' => 'Create',
+            'edit' => 'Edit',
+            'delete' => 'Delete',
+            'delete_bulk' => 'Delete selected',
+            'download_sample' => 'Download CSV sample',
+            'import' => 'Import CSV',
+            'export' => 'Export CSV',
+        ],
+        'notifications' => [
+            'imported' => 'Business types imported successfully.',
+            'import_summary' => 'Inserted: :inserted, skipped: :skipped.',
+            'skipped_names' => 'Skipped names: :names',
+            'delete_blocked' => 'Delete blocked.',
+            'delete_blocked_body' => 'This business type is linked to :count businesses and cannot be deleted.',
+            'bulk_delete_blocked' => ':count selected business types are still linked and cannot be deleted.',
+        ],
+        'import' => [
+            'invalid_file' => 'Please upload a valid CSV file.',
+            'missing_headers' => 'The CSV must contain only the name header.',
+            'invalid_row' => 'An invalid row was found at line :row.',
+        ],
+    ],
+    'regions' => [
+        'navigation' => 'Regions',
+        'singular' => 'Region',
+        'plural' => 'Regions',
+        'fields' => [
+            'name_he' => 'Hebrew name',
+            'name_en' => 'English name',
+            'bound_entities_count' => 'Bound entities',
+        ],
+        'actions' => [
+            'edit' => 'Edit',
+            'delete' => 'Delete',
+        ],
+        'notifications' => [
+            'delete_blocked' => 'Delete blocked.',
+            'delete_blocked_body' => 'This region is linked to :count entities and cannot be deleted.',
+        ],
+    ],
     'vehicle_types' => [
         'navigation' => 'Vehicle Types',
         'singular' => 'Vehicle Type',

@@ -250,6 +250,57 @@ return [
             'updated_at' => 'עודכן בתאריך',
         ],
     ],
+    'business_types' => [
+        'navigation' => 'סוגי עסקים',
+        'singular' => 'סוג עסק',
+        'plural' => 'סוגי עסקים',
+        'fields' => [
+            'name' => 'שם',
+            'created_at' => 'נוצר בתאריך',
+            'linked_businesses_count' => 'כמות עסקים מקושרים',
+            'csv_file' => 'קובץ CSV',
+        ],
+        'actions' => [
+            'create' => 'צור',
+            'edit' => 'ערוך',
+            'delete' => 'מחק',
+            'delete_bulk' => 'מחק נבחרים',
+            'download_sample' => 'הורד דוגמת CSV',
+            'import' => 'ייבוא CSV',
+            'export' => 'ייצוא CSV',
+        ],
+        'notifications' => [
+            'imported' => 'סוגי העסקים יובאו בהצלחה.',
+            'import_summary' => 'נוספו: :inserted, דולגו: :skipped.',
+            'skipped_names' => 'שמות שדולגו: :names',
+            'delete_blocked' => 'המחיקה נחסמה.',
+            'delete_blocked_body' => 'סוג העסק מקושר ל־:count עסקים ולכן לא ניתן למחוק אותו.',
+            'bulk_delete_blocked' => ':count סוגי עסקים שנבחרו עדיין מקושרים ולכן לא ניתן למחוק אותם.',
+        ],
+        'import' => [
+            'invalid_file' => 'יש להעלות קובץ CSV תקין.',
+            'missing_headers' => 'קובץ ה־CSV חייב לכלול רק כותרת name.',
+            'invalid_row' => 'נמצאה שורה לא תקינה בשורה :row.',
+        ],
+    ],
+    'regions' => [
+        'navigation' => 'אזורים',
+        'singular' => 'אזור',
+        'plural' => 'אזורים',
+        'fields' => [
+            'name_he' => 'שם בעברית',
+            'name_en' => 'שם באנגלית',
+            'bound_entities_count' => 'כמות ישויות מקושרות',
+        ],
+        'actions' => [
+            'edit' => 'ערוך',
+            'delete' => 'מחק',
+        ],
+        'notifications' => [
+            'delete_blocked' => 'המחיקה נחסמה.',
+            'delete_blocked_body' => 'האזור מקושר ל־:count ישויות ולכן לא ניתן למחוק אותו.',
+        ],
+    ],
     'vehicle_types' => [
         'navigation' => 'סוגי כלי רכב',
         'singular' => 'סוג כלי רכב',
