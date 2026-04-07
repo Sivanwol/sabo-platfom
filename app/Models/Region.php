@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Region extends Model
 {
     use HasUuids;
+    use LogsActivity;
 
     protected $table = 'IsraeliCity';
 
@@ -26,5 +29,14 @@ class Region extends Model
             + UserDelivery::query()->where('cityId', $this->getKey())->count()
             + UserBusinessRegion::query()->where('regionId', $this->getKey())->count()
             + UserDeliveryRegion::query()->where('regionId', $this->getKey())->count();
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly($this->getFillable())
+            ->logOnlyDirty()
+            ->setDescriptionForEvent(fn (string $event) => $event)
+            ->useLogName('regions');
     }
 }

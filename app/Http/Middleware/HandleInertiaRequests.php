@@ -38,6 +38,10 @@ class HandleInertiaRequests extends Middleware
                 'urls' => [
                     'platform' => $this->resolvePlatformUrl($request),
                     'backoffice' => $this->resolveBackofficeUrl(),
+                    'login' => route('platform.auth.login'),
+                    'register' => route('platform.auth.register'),
+                    'forgotPassword' => route('platform.auth.password.request'),
+                    'messages' => route('platform.messaging.inbox.index'),
                 ],
                 'signature' => [
                     'name' => config('platform.signature.name'),
@@ -52,6 +56,10 @@ class HandleInertiaRequests extends Middleware
                     'phoneNumber' => $user->phone_number,
                     'role' => $user->role?->value,
                     'status' => $user->status?->value,
+                    'emailVerified' => $user->hasVerifiedEmail(),
+                ],
+                'notifications' => $user === null ? ['unreadCount' => 0] : [
+                    'unreadCount' => $user->unreadNotifications()->count(),
                 ],
             ],
             'impersonation' => [

@@ -53,6 +53,21 @@ class BanUserAction
                 ],
             ]);
 
+            try {
+                activity()
+                    ->useLogName('users')
+                    ->causer(auth()->user())
+                    ->performedOn($targetUser)
+                    ->withProperties([
+                        'ban_type' => $banType->value ?? null,
+                        'reason' => $reason ?? null,
+                    ])
+                    ->event('banned')
+                    ->log('user.banned');
+            } catch (\Throwable $e) {
+                \Sentry\captureException($e);
+            }
+
             return $restrictionCase;
         });
     }

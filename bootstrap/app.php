@@ -20,6 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withBroadcasting(
+        __DIR__.'/../routes/channels.php',
+        ['middleware' => ['web', 'auth:web,api']],
+    )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'api.key' => AuthenticateApiKey::class,

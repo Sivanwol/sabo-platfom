@@ -13,6 +13,7 @@ use App\Enums\SubscriptionStatus;
 use App\Enums\TablePaginationOption;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Filament\Resources\MessageRooms\MessageRoomResource;
 use App\Filament\Resources\UserResource\Pages\CreateUser;
 use App\Filament\Resources\UserResource\Pages\EditUser;
 use App\Filament\Resources\UserResource\Pages\ListUsers;
@@ -21,6 +22,8 @@ use App\Jobs\ProcessUserInvitationBatchJob;
 use App\Models\User;
 use App\Models\UserProfile;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
@@ -47,7 +50,7 @@ class UserResource extends Resource
 
     protected static ?int $navigationSort = 20;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'מערכת';
+    protected static string|\UnitEnum|null $navigationGroup = 'משתמשים';
 
     public static function getNavigationLabel(): string
     {
@@ -340,6 +343,10 @@ class UserResource extends Resource
                     ->label(__('backoffice.users.actions.view_card'))
                     ->icon('heroicon-o-identification')
                     ->url(fn (User $record): string => static::getUrl('view', ['record' => $record])),
+                Action::make('sendMessage')
+                    ->label(__('backoffice.users.actions.send_message'))
+                    ->icon('heroicon-o-paper-airplane')
+                    ->url(fn (User $record): string => MessageRoomResource::getUrl('create', ['user' => $record->getKey()])),
                 Action::make('banUser')
                     ->label(__('backoffice.users.actions.ban'))
                     ->icon('heroicon-o-no-symbol')
@@ -483,6 +490,23 @@ class UserResource extends Resource
                             ->title(__('backoffice.users.notifications.unfrozen'))
                             ->send();
                     }),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    BulkAction::make('sendBulkMessage')
+                        ->label(__('backoffice.users.actions.send_bulk_message'))
+                        ->icon('heroicon-o-paper-airplane')
+                        ->action(function ($records, $livewire): void {
+                            $userIds = collect($records)
+                                ->map(fn (User $user): string => (string) $user->getKey())
+                                ->filter()
+                                ->implode(',');
+
+                            $livewire->redirect(MessageRoomResource::getUrl('create', [
+                                'users' => $userIds,
+                            ]));
+                        }),
+                ]),
             ])
             ->defaultSort('created_at', 'desc');
     }

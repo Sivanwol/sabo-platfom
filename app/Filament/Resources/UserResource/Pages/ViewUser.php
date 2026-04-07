@@ -2,16 +2,13 @@
 
 namespace App\Filament\Resources\UserResource\Pages;
 
-use App\Actions\Users\SendUserMessageAction;
 use App\Enums\AuditActionKey;
+use App\Filament\Resources\MessageRooms\MessageRoomResource;
 use App\Filament\Resources\UserResource;
 use App\Models\User;
 use App\Services\Observability\AuditLogger;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
-use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -152,35 +149,7 @@ class ViewUser extends ViewRecord
                 ->label(__('backoffice.users.actions.send_message'))
                 ->icon('heroicon-o-paper-airplane')
                 ->visible(UserResource::canManageRecord($record))
-                ->schema([
-                    TextInput::make('subject')
-                        ->label(__('backoffice.users.message.subject'))
-                        ->required()
-                        ->maxLength(255),
-                    Textarea::make('body')
-                        ->label(__('backoffice.users.message.body'))
-                        ->required()
-                        ->rows(6),
-                ])
-                ->action(function (array $data) use ($record): void {
-                    $actor = auth()->user();
-
-                    if (! $actor instanceof User) {
-                        return;
-                    }
-
-                    app(SendUserMessageAction::class)->execute(
-                        actorUser: $actor,
-                        targetUser: $record,
-                        subject: (string) $data['subject'],
-                        body: (string) $data['body'],
-                    );
-
-                    Notification::make()
-                        ->success()
-                        ->title(__('backoffice.users.notifications.message_sent'))
-                        ->send();
-                }),
+                ->url(MessageRoomResource::getUrl('create', ['user' => $record->getKey()])),
             Action::make('impersonateUser')
                 ->label(__('backoffice.users.actions.impersonate'))
                 ->icon('heroicon-o-arrow-right-circle')

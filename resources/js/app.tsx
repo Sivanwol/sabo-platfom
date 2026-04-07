@@ -8,6 +8,11 @@ import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import PlatformChrome from '@/Layouts/PlatformChrome';
+import { configureEcho } from '@laravel/echo-react';
+
+configureEcho({
+    broadcaster: 'reverb',
+});
 
 const applicationName = import.meta.env.VITE_APP_NAME ?? 'Sabo';
 const pages = import.meta.glob('./Pages/**/*.tsx');
@@ -21,7 +26,9 @@ if (import.meta.env.VITE_POSTHOG_KEY) {
 createInertiaApp({
     title: (title: string) => `${title} | ${applicationName}`,
     resolve: async (name: string) => {
-        const page = await resolvePageComponent(`./Pages/${name}.tsx`, pages);
+        const page = (await resolvePageComponent(`./Pages/${name}.tsx`, pages)) as {
+            default: { layout?: (page: ReactNode) => ReactNode };
+        };
         const component = page.default as { layout?: (page: ReactNode) => ReactNode };
 
         component.layout = component.layout ?? ((pageNode: ReactNode) => <PlatformChrome>{pageNode}</PlatformChrome>);

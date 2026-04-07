@@ -90,6 +90,7 @@ class UserManagementActionsTest extends TestCase
             ->assertSee(__('backoffice.users.actions.ban'))
             ->assertSee(__('backoffice.users.actions.freeze'))
             ->assertSee(__('backoffice.users.actions.view_card'))
+            ->assertSee(__('backoffice.users.actions.send_message'))
             ->assertSee(__('backoffice.users.actions.invite'))
             ->assertSee(__('backoffice.users.tabs.active'))
             ->assertSee(__('backoffice.users.tabs.restricted'))
@@ -135,6 +136,11 @@ class UserManagementActionsTest extends TestCase
         $this->assertSame(
             'sabo-users-sticky-col sabo-users-sticky-col-last',
             $userTypeColumn->getExtraCellAttributes()['class'] ?? null,
+        );
+        $this->assertArrayHasKey('sendBulkMessage', $usersTable->getFlatBulkActions());
+        $this->assertSame(
+            __('backoffice.users.actions.send_bulk_message'),
+            $usersTable->getFlatBulkActions()['sendBulkMessage']->getLabel(),
         );
 
         $restrictedCasesTable = Livewire::test(RestrictedUserCasesTable::class)->instance()->getTable();

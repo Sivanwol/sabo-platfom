@@ -35,3 +35,28 @@ This application is organized around explicit transport, domain, integration, pe
 - `users` stores platform, support, and admin users with UUID keys.
 - `user_profiles`, `registration_invitations`, `user_subscriptions`, `feature_toggles`, `feature_toggle_targets`, `api_keys`, and `entity_audit_logs` provide the initial application foundation.
 - Spatie Permission manages role assignment and permission caching.
+
+### Audit Trail
+
+The system maintains an immutable audit trail using `spatie/laravel-activitylog`.
+All records are stored in the `activity_log` PostgreSQL table with JSONB properties.
+
+**Access:** Restricted to the primary admin role via Filament resource gates.
+
+**Automatic logging:** Models with the `LogsActivity` trait (`VehicleType`, `BusinessType`,
+`Region`, `DeliveryPackageType`) log all configured attribute mutations with old/new diffs
+stored in `properties`.
+
+**Manual logging:** Action classes (`BanUserAction`, `FreezeUserAction`, `UnfreezeUserAction`)
+call `activity()` directly after successful mutations, including contextual properties.
+
+**System logging:** Queue jobs and event listeners use `\App\Support\Audit::systemActivity($source)`
+to include a `system_source` property (`queue`, `cron`, `event`, `job`, `system`) when no
+authenticated user is present.
+
+**Backoffice UI:** The `AuditTrailResource` provides search, category/event filters,
+date range filtering, a diff view showing attribute changes, and clickable deep-links
+to affected entity records via `ResolveEntityUrlAction`.
+
+**Retention:** Configurable via `ACTIVITYLOG_RETENTION_DAYS` env variable.
+Use `php artisan activitylog:clean` for manual pruning.

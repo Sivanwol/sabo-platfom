@@ -38,6 +38,17 @@ class UnfreezeUserAction
                 'change_summary' => null,
             ]);
 
+            try {
+                activity()
+                    ->useLogName('users')
+                    ->causer(auth()->user())
+                    ->performedOn($targetUser)
+                    ->event('unfrozen')
+                    ->log('user.unfrozen');
+            } catch (\Throwable $e) {
+                \Sentry\captureException($e);
+            }
+
             return $targetUser->refresh();
         });
     }

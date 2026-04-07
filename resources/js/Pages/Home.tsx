@@ -5,9 +5,10 @@ import { ping } from '@/routes/api/v1';
 import type { SharedPageProps } from '@/types/shared';
 
 export default function Home() {
-    const { app, featureToggles, translations } = usePage<SharedPageProps>().props;
+    const { app, auth, featureToggles, translations } = usePage<SharedPageProps>().props;
     const copy = translations.app.home;
     const footerCopy = translations.app.footer;
+    const authCopy = translations.app.auth as Record<string, string>;
 
     return (
         <>
@@ -34,10 +35,17 @@ export default function Home() {
 
                             <div className="flex flex-wrap gap-4">
                                 <a
-                                    href={app.urls.backoffice}
+                                    href={auth.user === null ? app.urls.register : app.urls.messages}
                                     className="inline-flex items-center rounded-full bg-stone-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-stone-800"
                                 >
-                                    {copy.primary_cta}
+                                    {auth.user === null ? authCopy.register : authCopy.messages}
+                                </a>
+
+                                <a
+                                    href={auth.user === null ? app.urls.login : app.urls.backoffice}
+                                    className="inline-flex items-center rounded-full border border-stone-300 bg-white/70 px-6 py-3 text-sm font-semibold text-stone-700 transition hover:border-stone-400 hover:bg-white"
+                                >
+                                    {auth.user === null ? authCopy.login : copy.primary_cta}
                                 </a>
 
                                 <a
@@ -64,7 +72,7 @@ export default function Home() {
                                     {app.locale.toUpperCase()}
                                 </div>
                                 <div className="mt-3 text-2xl font-semibold text-stone-950">
-                                    {copy.phone_auth}
+                                    {auth.user === null ? authCopy.public_auth : copy.phone_auth}
                                 </div>
                             </article>
 
@@ -73,7 +81,7 @@ export default function Home() {
                                     {featureToggles.platformPhoneOtpLogin ? copy.feature_on : copy.feature_off}
                                 </div>
                                 <div className="mt-3 text-2xl font-semibold text-stone-950">
-                                    {copy.admin_auth}
+                                    {auth.user === null ? authCopy.public_identity : copy.admin_auth}
                                 </div>
                             </article>
 

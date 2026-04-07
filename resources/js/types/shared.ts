@@ -19,6 +19,7 @@ export interface AppHomeTranslations {
 }
 
 export interface SharedAppTranslations {
+    auth: Record<string, unknown>;
     footer: AppFooterTranslations;
     home: AppHomeTranslations;
     impersonation: SharedImpersonationTranslations;
@@ -42,12 +43,17 @@ export interface SharedAppConfig {
     };
     urls: {
         backoffice: string;
+        forgotPassword: string;
+        login: string;
+        messages: string;
         platform: string;
+        register: string;
     };
 }
 
 export interface SharedAuthUser {
     email: string | null;
+    emailVerified: boolean;
     id: number | string;
     name: string | null;
     phoneNumber: string | null;
@@ -76,6 +82,9 @@ export interface SharedImpersonationTranslations {
 export interface SharedPageProps {
     app: SharedAppConfig;
     auth: {
+        notifications: {
+            unreadCount: number;
+        };
         user: SharedAuthUser | null;
     };
     featureToggles: SharedFeatureToggleProps;

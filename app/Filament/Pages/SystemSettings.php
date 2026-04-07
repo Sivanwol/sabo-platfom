@@ -2,7 +2,6 @@
 
 namespace App\Filament\Pages;
 
-use App\Enums\UserRole;
 use App\Models\SystemSetting;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -12,6 +11,7 @@ use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class SystemSettings extends Page implements HasForms
@@ -34,7 +34,9 @@ class SystemSettings extends Page implements HasForms
 
         $settings = $this->getSettingsRecord();
 
-        $this->form->fill($settings->attributesToArray());
+        $this->form->fill([
+            ...$settings->attributesToArray(),
+        ]);
     }
 
     public static function getNavigationLabel(): string
@@ -52,34 +54,38 @@ class SystemSettings extends Page implements HasForms
         return $schema
             ->statePath('data')
             ->schema([
-                Toggle::make('maintenance_mode')
-                    ->label(__('backoffice.system_settings.fields.maintenance_mode')),
-                TextInput::make('platform_name')
-                    ->label(__('backoffice.system_settings.fields.platform_name'))
-                    ->required(),
-                TextInput::make('contact_email')
-                    ->label(__('backoffice.system_settings.fields.contact_email'))
-                    ->email(),
-                TextInput::make('contact_phone')
-                    ->label(__('backoffice.system_settings.fields.contact_phone'))
-                    ->tel(),
-                TextInput::make('sales_email')
-                    ->label(__('backoffice.system_settings.fields.sales_email'))
-                    ->email(),
-                Textarea::make('system_message_he')
-                    ->label(__('backoffice.system_settings.fields.system_message_he'))
-                    ->rows(3),
-                Textarea::make('maintenance_messages_he')
-                    ->label(__('backoffice.system_settings.fields.maintenance_message_he'))
-                    ->rows(3),
+                Section::make(__('backoffice.system_settings.title'))
+                    ->schema([
+                        Toggle::make('maintenance_mode')
+                            ->label(__('backoffice.system_settings.fields.maintenance_mode')),
+                        TextInput::make('platform_name')
+                            ->label(__('backoffice.system_settings.fields.platform_name'))
+                            ->required(),
+                        TextInput::make('contact_email')
+                            ->label(__('backoffice.system_settings.fields.contact_email'))
+                            ->email(),
+                        TextInput::make('contact_phone')
+                            ->label(__('backoffice.system_settings.fields.contact_phone'))
+                            ->tel(),
+                        TextInput::make('sales_email')
+                            ->label(__('backoffice.system_settings.fields.sales_email'))
+                            ->email(),
+                        Textarea::make('system_message_he')
+                            ->label(__('backoffice.system_settings.fields.system_message_he'))
+                            ->rows(3),
+                        Textarea::make('maintenance_messages_he')
+                            ->label(__('backoffice.system_settings.fields.maintenance_message_he'))
+                            ->rows(3),
+                    ]),
             ]);
     }
 
     public function save(): void
     {
         $data = $this->form->getState();
+        $settings = $this->getSettingsRecord();
 
-        $this->getSettingsRecord()->fill([
+        $settings->fill([
             ...$data,
             'updated_by_id' => auth()->id(),
         ])->save();
@@ -96,7 +102,7 @@ class SystemSettings extends Page implements HasForms
             Action::make('telescope')
                 ->label(__('backoffice.system_settings.actions.telescope'))
                 ->color('gray')
-                ->visible(fn (): bool => auth()->user()?->role === UserRole::Admin)
+                ->visible(fn (): bool => auth()->user()?->role?->value === 'admin')
                 ->url(fn (): string => url(trim((string) config('telescope.path'), '/')))
                 ->openUrlInNewTab(),
         ];

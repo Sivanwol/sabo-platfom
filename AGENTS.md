@@ -93,6 +93,7 @@ This project has domain-specific skills available. You MUST activate the relevan
 
 - Stick to existing directory structure; don't create new base folders without approval.
 - Do not change the application's dependencies without approval.
+- Platform-facing product flows must prefer API contracts and WebSocket delivery over browser-only coupling so the same behavior can be reused later by mobile or other clients.
 
 ## Frontend Bundling
 
@@ -317,5 +318,107 @@ Wayfinder generates TypeScript functions for Laravel routes. Import from `@/acti
 # Inertia + React
 
 - IMPORTANT: Activate `inertia-react-development` when working with Inertia React client-side patterns.
+
+## Audit Trail (Activity Logging)
+
+This project uses `spatie/laravel-activitylog` for audit trail tracking.
+The backoffice "Audit Trail" section is restricted to `UserRole::Admin` and is used for operator accountability, security visibility, and tracing high-sensitivity business changes.
+
+### Why audit logging exists
+
+- Trace who changed users, settings, permissions, and managed entities.
+- Capture system-originated mutations that would otherwise look invisible.
+- Support investigations, reversals, and compliance review in backoffice operations.
+- Provide a reliable operator narrative without depending on debug logs or Telescope.
+
+### When audit logging must be considered
+
+You must proactively consider audit logging whenever work introduces:
+
+- a new backoffice feature
+- a new persisted mutation
+- a new admin or security capability
+- a new managed entity or resource
+- a queue job, listener, command, cron, or background process that mutates state
+- a selective high-sensitivity read/open/view flow in backoffice
+
+### Mandatory proactive questions
+
+When the work touches the areas above, ask the developer these questions unless the requirement is already explicit:
+
+- "Should this feature create audit-trail entries?"
+- "Which actions in this feature must be logged?"
+- "Should CRUD on this entity be automatically tracked?"
+- "Should this background mutation be logged as a system activity?"
+- "Should this sensitive read/open action also be tracked?"
+
+### Action families that usually require logging
+
+Assume these need audit coverage unless the developer says otherwise:
+
+- bans, freezes, unfreezes, deletes
+- role changes and permission changes
+- feature-toggle changes
+- invitations and bulk invitation imports
+- impersonation
+- backoffice-managed configuration CRUD
+- imports, bulk admin operations, and mass updates
+
+### New feature scope checklist
+
+When a new feature is added, determine whether it:
+
+- mutates persisted state
+- affects users, permissions, settings, or business data
+- introduces a managed entity or Filament resource
+- runs asynchronously or from system context
+- needs model-level CRUD logging, manual action logging, system logging, selective read logging, or no logging
+
+If the answer is unclear, ask before implementation is considered complete.
+
+### How to add logging
+
+**Model-level (automatic CRUD):**
+1. Add `use Spatie\Activitylog\Traits\LogsActivity;` and `use Spatie\Activitylog\LogOptions;`
+2. Add `use LogsActivity;` inside the model class
+3. Implement `getActivitylogOptions(): LogOptions` using the model's managed attributes
+4. Register the model in `ResolveEntityUrlAction::RESOURCE_MAP` if the entity has a Filament resource
+5. Add the `log_name` value to `audit_trail.categories` in both `lang/en/backoffice.php` and `lang/he/backoffice.php`
+
+**Action-level (manual):**
+1. Call `activity()` only after the primary mutation succeeds
+2. Use the correct `log_name`, `event`, `causer`, and `performedOn()` subject
+3. Store extra context in `withProperties([...])` only when it helps investigation
+4. Wrap logging in `try/catch`, report failures, and never break the primary action because logging failed
+
+**System-level (jobs/listeners/commands):**
+1. Use `\App\Support\Audit::systemActivity('queue')` instead of plain `activity()`
+2. The source parameter must be one of `queue`, `cron`, `event`, `job`, or `system`
+3. System-originated logging should mirror the same domain event names a human-triggered mutation would use where possible
+
+### Selective read/open/view logging
+
+Read events are not default for every screen.
+They should only be added for sensitive backoffice flows where "who viewed/opened this" has operational or security value, such as impersonation access, privileged user review, or other developer-approved high-sensitivity views.
+
+### Implementation checklist
+
+- [ ] Action, model, job, listener, or page updated with the correct audit logging approach
+- [ ] `ResolveEntityUrlAction::RESOURCE_MAP` updated if the affected entity has a Filament resource
+- [ ] `lang/en/backoffice.php` updated with category, event, action, or notification translations
+- [ ] `lang/he/backoffice.php` updated with matching translations
+- [ ] `AuditTrailResource` updated if the new `log_name`, `event`, source, or investigation flow needs new filtering or display support
+- [ ] Test added or updated to assert the observable `activity_log` behavior
+
+### Exemptions
+
+These usually do not need audit logging unless the developer requests it:
+
+- cache refreshes
+- formatting-only changes
+- internal recalculations with no business significance
+- low-value technical background noise that does not change managed state
+
+See `docs/conventions/audit-trail.md` for the companion explainer. `AGENTS.md` remains the normative source.
 
 </laravel-boost-guidelines>

@@ -12,3 +12,5 @@ Artisan::command('inspire', function () {
 Schedule::job(new RefreshAccessRestrictionsCacheJob)
     ->yearlyOn(1, 1, '00:00')
     ->when(fn (): bool => now()->year % 3 === 0);
+
+Schedule::command('messaging:prune')->dailyAt('02:15');

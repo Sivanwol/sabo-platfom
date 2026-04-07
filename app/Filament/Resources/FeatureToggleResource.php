@@ -9,6 +9,8 @@ use App\Filament\Resources\FeatureToggleResource\Pages\CreateFeatureToggle;
 use App\Filament\Resources\FeatureToggleResource\Pages\EditFeatureToggle;
 use App\Filament\Resources\FeatureToggleResource\Pages\ListFeatureToggles;
 use App\Models\FeatureToggle;
+use Filament\Actions\CreateAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -86,17 +88,29 @@ class FeatureToggleResource extends Resource
             ->columns([
                 TextColumn::make('key')
                     ->label(__('backoffice.feature_toggles.fields.key'))
-                    ->formatStateUsing(fn (string $state): string => __('backoffice.feature_keys.'.$state))
+                    ->formatStateUsing(function (FeatureToggleKey|string $state): string {
+                        $value = $state instanceof FeatureToggleKey ? $state->value : $state;
+
+                        return __('backoffice.feature_keys.'.$value);
+                    })
                     ->color('warning')
                     ->badge(),
                 IconColumn::make('enabled')
                     ->label(__('backoffice.feature_toggles.fields.enabled'))
                     ->boolean(),
-                TextColumn::make('updated_at')->label(__('backoffice.feature_toggles.fields.updated_at'))->dateTime(),
+                TextColumn::make('updated_at')->label(__('backoffice.feature_toggles.fields.updated_at'))->dateTime()->sortable(),
             ])
             ->defaultPaginationPageOption(TablePaginationOption::defaultValue())
             ->paginationPageOptions(TablePaginationOption::values())
-            ->defaultSort('updated_at', 'desc');
+            ->defaultSort('updated_at', 'desc')
+            ->headerActions([
+                CreateAction::make()
+                    ->label('הוסף פיצ׳ר'),
+            ])
+            ->recordActions([
+                EditAction::make()
+                    ->label('ערוך'),
+            ]);
     }
 
     /**

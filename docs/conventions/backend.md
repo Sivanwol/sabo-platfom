@@ -27,3 +27,27 @@
 - Prevent N+1 queries with deliberate eager loading.
 - Use caching for feature toggles and expensive read models.
 - Keep SQL visibility enabled with sanitized bindings in every environment.
+
+### Audit Trail Convention
+
+All backoffice mutation actions must be evaluated for audit logging.
+See `AGENTS.md` for the decision framework on when to ask about logging.
+
+Tracked entities use `spatie/laravel-activitylog` with the `LogsActivity` trait.
+Manual actions use the `activity()` helper. System contexts use `\App\Support\Audit::systemActivity()`.
+
+**Log names** must be `snake_case` plural matching the model's domain category:
+
+| Log name | Model |
+|---|---|
+| `vehicle_types` | `VehicleType` |
+| `business_types` | `BusinessType` |
+| `regions` | `Region` |
+| `delivery_package_types` | `DeliveryPackageType` |
+| `users` | `User` (manual actions only) |
+
+**Access control:** The Audit Trail backoffice section (`AuditTrailResource`) is restricted
+to the primary admin role via `shouldRegisterNavigation()` and `canAccess()` gates.
+
+**Error handling:** Manual activity logging must be wrapped in `try/catch` reporting to Sentry.
+Never allow a logging failure to roll back the primary action.

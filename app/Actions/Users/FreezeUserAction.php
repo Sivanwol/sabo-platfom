@@ -46,6 +46,20 @@ class FreezeUserAction
                 ],
             ]);
 
+            try {
+                activity()
+                    ->useLogName('users')
+                    ->causer(auth()->user())
+                    ->performedOn($targetUser)
+                    ->withProperties([
+                        'duration' => $freezeDuration->value ?? null,
+                    ])
+                    ->event('frozen')
+                    ->log('user.frozen');
+            } catch (\Throwable $e) {
+                \Sentry\captureException($e);
+            }
+
             return $targetUser->refresh();
         });
     }

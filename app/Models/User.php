@@ -6,9 +6,13 @@ use App\Actions\Users\ResolveUserAccessRestrictionsAction;
 use App\Enums\PersonaType;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Notifications\PublicResetPasswordNotification;
+use App\Notifications\PublicVerifyEmailNotification;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,7 +25,7 @@ use Lab404\Impersonate\Models\Impersonate;
 use Laravel\Passport\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use Authorizable;
@@ -31,6 +35,7 @@ class User extends Authenticatable implements FilamentUser
     use HasRoles;
     use HasUuids;
     use Impersonate;
+    use MustVerifyEmailTrait;
     use Notifiable;
 
     protected $fillable = [
@@ -117,6 +122,16 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(UserSubscription::class);
     }
 
+    public function businessProfile(): HasOne
+    {
+        return $this->hasOne(UserBusiness::class, 'userId');
+    }
+
+    public function deliveryProfile(): HasOne
+    {
+        return $this->hasOne(UserDelivery::class, 'userId');
+    }
+
     public function getLatestSubscriptionRecord(): ?UserSubscription
     {
         if ($this->relationLoaded('subscriptions')) {
@@ -136,6 +151,36 @@ class User extends Authenticatable implements FilamentUser
     public function featureToggleTargets(): HasMany
     {
         return $this->hasMany(FeatureToggleTarget::class);
+    }
+
+    public function messageRoomMemberships(): HasMany
+    {
+        return $this->hasMany(MessageRoomMembership::class, 'user_id');
+    }
+
+    public function sentMessages(): HasMany
+    {
+        return $this->hasMany(MessageMessage::class, 'sender_user_id');
+    }
+
+    public function messageReadStates(): HasMany
+    {
+        return $this->hasMany(MessageReadState::class, 'user_id');
+    }
+
+    public function messageCampaigns(): HasMany
+    {
+        return $this->hasMany(MessageCampaign::class, 'created_by_user_id');
+    }
+
+    public function messageCampaignDeliveries(): HasMany
+    {
+        return $this->hasMany(MessageCampaignDelivery::class, 'user_id');
+    }
+
+    public function messageModerationEvents(): HasMany
+    {
+        return $this->hasMany(MessageModerationEvent::class, 'affected_user_id');
     }
 
     public function apiKeys(): HasMany
@@ -176,5 +221,15 @@ class User extends Authenticatable implements FilamentUser
     public function shouldImpersonate(): bool
     {
         return $this->role?->isBackoffice() === true;
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new PublicVerifyEmailNotification);
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new PublicResetPasswordNotification((string) $token));
     }
 }

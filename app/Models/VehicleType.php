@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class VehicleType extends Model
 {
@@ -14,6 +16,7 @@ class VehicleType extends Model
     use HasFactory;
 
     use HasUuids;
+    use LogsActivity;
 
     protected $fillable = [
         'license_type_id',
@@ -60,5 +63,14 @@ class VehicleType extends Model
         }
 
         return ((int) $query->max('sort_order')) + 1;
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly($this->getFillable())
+            ->logOnlyDirty()
+            ->setDescriptionForEvent(fn (string $event) => $event)
+            ->useLogName('vehicle_types');
     }
 }
