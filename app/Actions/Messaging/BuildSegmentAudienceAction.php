@@ -67,18 +67,25 @@ class BuildSegmentAudienceAction
 
     private function applyFilters(Builder $query, array $filters): void
     {
+        $personaTypes = $this->normalizeFilterValues($filters['persona_types'] ?? $filters['persona_type'] ?? null);
+        $statuses = $this->normalizeFilterValues($filters['statuses'] ?? $filters['status'] ?? null);
+        $subscriptionStatuses = $this->normalizeFilterValues($filters['latest_subscription_statuses'] ?? $filters['latest_subscription_status'] ?? null);
+        $subscriptionPlans = $this->normalizeFilterValues($filters['latest_subscription_plans'] ?? $filters['latest_subscription_plan'] ?? null);
+        $cityIds = $this->normalizeFilterValues($filters['city_ids'] ?? $filters['city_id'] ?? null);
+        $regionIds = $this->normalizeFilterValues($filters['region_ids'] ?? $filters['region_id'] ?? null);
+
         $query
             ->when(
                 filled($filters['user_ids'] ?? null),
                 fn (Builder $builder): Builder => $builder->whereIn('id', $filters['user_ids'])
             )
             ->when(
-                filled($filters['persona_type'] ?? null),
-                fn (Builder $builder): Builder => $builder->where('persona_type', $filters['persona_type'])
+                $personaTypes !== [],
+                fn (Builder $builder): Builder => $builder->whereIn('persona_type', $personaTypes)
             )
             ->when(
-                filled($filters['status'] ?? null),
-                fn (Builder $builder): Builder => $builder->where('status', $filters['status'])
+                $statuses !== [],
+                fn (Builder $builder): Builder => $builder->whereIn('status', $statuses)
             )
             ->when(
                 filled($filters['created_from'] ?? null),
@@ -89,40 +96,36 @@ class BuildSegmentAudienceAction
                 fn (Builder $builder): Builder => $builder->where('created_at', '<=', Carbon::parse($filters['created_to'])->endOfDay())
             );
 
-        if (filled($filters['latest_subscription_status'] ?? null)) {
+        if ($subscriptionStatuses !== []) {
             $this->applyLatestSubscriptionFilter(
                 $query,
                 'status',
-                $filters['latest_subscription_status'],
+                $subscriptionStatuses,
             );
         }
 
-        if (filled($filters['latest_subscription_plan'] ?? null)) {
+        if ($subscriptionPlans !== []) {
             $this->applyLatestSubscriptionFilter(
                 $query,
                 'plan_type',
-                $filters['latest_subscription_plan'],
+                $subscriptionPlans,
             );
         }
 
-        if (filled($filters['city_id'] ?? null)) {
-            $cityId = (string) $filters['city_id'];
-
-            $query->where(function (Builder $builder) use ($cityId): void {
+        if ($cityIds !== []) {
+            $query->where(function (Builder $builder) use ($cityIds): void {
                 $builder
-                    ->whereHas('profile', fn (Builder $profile): Builder => $profile->where('city_id', $cityId))
-                    ->orWhereHas('businessProfile', fn (Builder $business): Builder => $business->where('cityId', $cityId))
-                    ->orWhereHas('deliveryProfile', fn (Builder $delivery): Builder => $delivery->where('cityId', $cityId));
+                    ->whereHas('profile', fn (Builder $profile): Builder => $profile->whereIn('city_id', $cityIds))
+                    ->orWhereHas('businessProfile', fn (Builder $business): Builder => $business->whereIn('cityId', $cityIds))
+                    ->orWhereHas('deliveryProfile', fn (Builder $delivery): Builder => $delivery->whereIn('cityId', $cityIds));
             });
         }
 
-        if (filled($filters['region_id'] ?? null)) {
-            $regionId = (string) $filters['region_id'];
-
-            $query->where(function (Builder $builder) use ($regionId): void {
+        if ($regionIds !== []) {
+            $query->where(function (Builder $builder) use ($regionIds): void {
                 $builder
-                    ->whereHas('businessProfile.regions', fn (Builder $regions): Builder => $regions->where('regionId', $regionId))
-                    ->orWhereHas('deliveryProfile.regions', fn (Builder $regions): Builder => $regions->where('regionId', $regionId));
+                    ->whereHas('businessProfile.regions', fn (Builder $regions): Builder => $regions->whereIn('regionId', $regionIds))
+                    ->orWhereHas('deliveryProfile.regions', fn (Builder $regions): Builder => $regions->whereIn('regionId', $regionIds));
             });
         }
 
@@ -131,12 +134,16 @@ class BuildSegmentAudienceAction
         }
     }
 
-    private function applyLatestSubscriptionFilter(Builder $query, string $field, string $value): void
+    private function applyLatestSubscriptionFilter(Builder $query, string $field, string|array $value): void
     {
         $query->whereHas('subscriptions', function (Builder $builder) use ($field, $value): void {
-            $builder
-                ->where($field, $value)
-                ->whereRaw('created_at = (select max(created_at) from user_subscriptions as latest_subscriptions where latest_subscriptions.user_id = user_subscriptions.user_id)');
+            if (is_array($value)) {
+                $builder->whereIn($field, $value);
+            } else {
+                $builder->where($field, $value);
+            }
+
+            $builder->whereRaw('created_at = (select max(created_at) from user_subscriptions as latest_subscriptions where latest_subscriptions.user_id = user_subscriptions.user_id)');
         });
     }
 
@@ -193,5 +200,22 @@ class BuildSegmentAudienceAction
             'between' => is_array($value) && count($value) === 2 ? $query->whereBetween($field, [$value[0], $value[1]]) : null,
             default => $query->where($field, $value),
         };
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function normalizeFilterValues(mixed $value): array
+    {
+        if ($value === null) {
+            return [];
+        }
+
+        return collect(is_array($value) ? $value : [$value])
+            ->map(fn (mixed $item): string => trim((string) $item))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
     }
 }

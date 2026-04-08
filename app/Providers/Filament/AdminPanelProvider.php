@@ -11,6 +11,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Support\Assets\Js;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
@@ -19,6 +20,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -41,6 +43,7 @@ class AdminPanelProvider extends PanelProvider
                 'success' => Color::Emerald,
                 'warning' => Color::Amber,
             ])
+            ->assets($this->featureTogglePreviewAssets())
             ->viteTheme('resources/css/app.css')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -76,5 +79,57 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+    }
+
+    /**
+     * @return array<int, Js>
+     */
+    protected function featureTogglePreviewAssets(): array
+    {
+        $entrypoint = 'resources/js/filament/feature-toggle-preview.tsx';
+
+        if (! $this->shouldRegisterFeatureTogglePreviewAsset($entrypoint)) {
+            return [];
+        }
+
+        return [
+            Js::make('feature-toggle-preview', Vite::asset($entrypoint))->module(),
+        ];
+    }
+
+    protected function shouldRegisterFeatureTogglePreviewAsset(string $entrypoint): bool
+    {
+        if ($this->isRunningInConsole()) {
+            return false;
+        }
+
+        if (is_file($this->viteHotFilePath())) {
+            return true;
+        }
+
+        $manifestPath = $this->viteManifestPath();
+
+        if (! is_file($manifestPath)) {
+            return false;
+        }
+
+        $manifest = json_decode((string) file_get_contents($manifestPath), true);
+
+        return is_array($manifest) && array_key_exists($entrypoint, $manifest);
+    }
+
+    protected function isRunningInConsole(): bool
+    {
+        return app()->runningInConsole();
+    }
+
+    protected function viteHotFilePath(): string
+    {
+        return public_path('hot');
+    }
+
+    protected function viteManifestPath(): string
+    {
+        return public_path('build/manifest.json');
     }
 }

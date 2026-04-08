@@ -152,7 +152,7 @@ class MessageRoomForm
                             Select::make('region_id')
                                 ->label('אזור')
                                 ->searchable()
-                                ->options(fn (): array => Region::query()->orderBy('name_he')->pluck('name_he', 'id')->all())
+                                ->options(fn (): array => Region::query()->orderBy('nameHe')->pluck('nameHe', 'id')->all())
                                 ->visible(fn (Get $get): bool => in_array($get('audience_type'), [MessageAudienceType::Segment->value, MessageAudienceType::System->value], true)),
                             Repeater::make('advanced_filters')
                                 ->label('מסננים מתקדמים')

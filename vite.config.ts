@@ -9,11 +9,11 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
     plugins: [
         wayfinder({
-            command: 'test -x ./vendor/bin/sail && ./vendor/bin/sail artisan wayfinder:generate || php artisan wayfinder:generate',
+            command: "sh -c 'if [ -f /.dockerenv ]; then php artisan wayfinder:generate \"$@\"; elif test -x ./vendor/bin/sail; then ./vendor/bin/sail artisan wayfinder:generate \"$@\"; else php artisan wayfinder:generate \"$@\"; fi' wayfinder",
             formVariants: true,
         }),
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.ts'],
+            input: ['resources/css/app.css', 'resources/js/app.ts', 'resources/js/filament/feature-toggle-preview.tsx'],
             refresh: true,
         }),
         react(),

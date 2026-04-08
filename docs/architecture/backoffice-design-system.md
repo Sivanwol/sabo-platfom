@@ -179,6 +179,14 @@ Each status token needs:
   - blocked/error
 - Multi-step screens keep sticky action zones and clear progress feedback
 
+### Feature Toggle Preview
+
+- Feature-toggle preview surfaces use a compact two-column desktop layout.
+- The audience rail stays narrow on the left and contains summary KPI cards, a chart, and compact breakdown rows.
+- The main details area stays on the right and contains the key, description, metrics, and targeting-rule cards.
+- Audience visualization for app-owned preview surfaces should use the shared React chart component rather than ad hoc Blade gradients or custom SVG experiments.
+- Dark-mode backoffice preview surfaces must use panel-level surface and border contrast, not light cards embedded inside dark screens.
+
 ## Filament Customization Boundaries
 
 - Keep Filament as the structural back-office framework

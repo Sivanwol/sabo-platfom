@@ -14,3 +14,4 @@ Schedule::job(new RefreshAccessRestrictionsCacheJob)
     ->when(fn (): bool => now()->year % 3 === 0);
 
 Schedule::command('messaging:prune')->dailyAt('02:15');
+Schedule::command('feature-toggles:sync')->weeklyOn(0, '03:20');
