@@ -10,15 +10,13 @@ export interface FeatureTogglePreviewStat {
 }
 
 export type FeatureToggleGraphNodeType =
-    | 'base_audience'
-    | 'explicit_users'
-    | 'csv_emails'
+    | 'start'
+    | 'end'
     | 'condition_source'
-    | 'condition_logic'
-    | 'condition_value'
-    | 'result';
+    | 'condition_operator'
+    | 'condition_value';
 
-export type FeatureToggleGraphNodeTone = 'base' | 'manual' | 'source' | 'logic' | 'value' | 'result';
+export type FeatureToggleGraphNodeTone = 'start' | 'end' | 'source' | 'operator' | 'value';
 
 export interface FeatureToggleGraphNode {
     id: string;
@@ -31,17 +29,16 @@ export interface FeatureToggleGraphNode {
     summary: string[];
     x: number;
     y: number;
-    group?: number;
+    groupId?: string;
     filterIndex?: number;
-    logic?: string;
+    connector?: string;
 }
 
 export interface FeatureToggleGraphEdge {
     id: string;
     from: string;
     to: string;
-    label: string;
-    tone: 'base' | 'manual' | 'source' | 'logic' | 'value';
+    tone: 'chain';
 }
 
 export interface FeatureToggleGraphValidationIssue {
@@ -90,12 +87,18 @@ export interface FeatureTogglePreviewPayload {
         conditionCount: number;
         maxConditionCount: number;
         nodeCount: number;
+        startNodeId: string;
+        endNodeId: string;
         viewport: {
             x: number;
             y: number;
             zoom: number;
         };
-        selectedNodeId: string;
+        selectedGroupId: string | null;
+        groupPositions: Record<string, {
+            x: number;
+            y: number;
+        }>;
         nodes: FeatureToggleGraphNode[];
         edges: FeatureToggleGraphEdge[];
         validationIssues: FeatureToggleGraphValidationIssue[];
@@ -105,7 +108,7 @@ export interface FeatureTogglePreviewPayload {
     };
     editor?: {
         readOnly: boolean;
-        selectedNodeId: string;
+        selectedGroupId: string | null;
         canAddCondition: boolean;
         selectedAudiencePresets: string[];
         audiencePresetOptions: FeatureToggleEditorOption[];

@@ -81,12 +81,14 @@ class FeatureToggleForm
                             ->dehydrated(),
                         Hidden::make('workflow_graph')
                             ->default([
-                                'selected_node_id' => 'base-audience',
+                                'selected_group_id' => null,
+                                'selected_node_id' => null,
                                 'viewport' => [
                                     'x' => 0,
                                     'y' => 0,
                                     'zoom' => 1,
                                 ],
+                                'group_positions' => [],
                             ])
                             ->dehydrated(),
                         Tabs::make('Feature Toggle Audience')

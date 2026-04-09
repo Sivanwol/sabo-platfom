@@ -57,12 +57,20 @@ class BuildFeatureTogglePreviewPayloadTest extends TestCase
         self::assertSame('ready', data_get($payload, 'graph.status'));
         self::assertSame(1, data_get($payload, 'graph.conditionCount'));
         self::assertSame(5, data_get($payload, 'graph.maxConditionCount'));
-        self::assertCount(3, data_get($payload, 'graph.nodes'));
-        self::assertSame('condition_source', data_get($payload, 'graph.nodes.0.type'));
-        self::assertSame('condition_logic', data_get($payload, 'graph.nodes.1.type'));
-        self::assertSame('condition_value', data_get($payload, 'graph.nodes.2.type'));
-        self::assertSame('AND', data_get($payload, 'graph.nodes.1.logic'));
-        self::assertCount(2, data_get($payload, 'graph.edges', []));
+        self::assertCount(5, data_get($payload, 'graph.nodes'));
+        self::assertSame('start', data_get($payload, 'graph.nodes.0.type'));
+        self::assertSame('condition_source', data_get($payload, 'graph.nodes.1.type'));
+        self::assertSame('condition_operator', data_get($payload, 'graph.nodes.2.type'));
+        self::assertSame('condition_value', data_get($payload, 'graph.nodes.3.type'));
+        self::assertSame('end', data_get($payload, 'graph.nodes.4.type'));
+        self::assertSame('AND', data_get($payload, 'graph.nodes.2.connector'));
+        self::assertSame('condition-1', data_get($payload, 'graph.selectedGroupId'));
+        self::assertCount(4, data_get($payload, 'graph.edges', []));
+        self::assertSame('start-node', data_get($payload, 'graph.edges.0.from'));
+        self::assertSame('condition-1', data_get($payload, 'graph.edges.0.to'));
+        self::assertSame('condition-1', data_get($payload, 'graph.edges.3.from'));
+        self::assertSame('end-node', data_get($payload, 'graph.edges.3.to'));
+        self::assertSame('סוף המסע', data_get($payload, 'graph.nodes.4.subtitle'));
     }
 
     public function test_it_keeps_error_state_in_payload_without_dropping_graph_structure(): void
@@ -100,7 +108,13 @@ class BuildFeatureTogglePreviewPayloadTest extends TestCase
         self::assertSame('error', $payload['status']);
         self::assertSame('חישוב הקהל האחרון נכשל', $payload['error']);
         self::assertSame('error', data_get($payload, 'graph.status'));
-        self::assertCount(0, data_get($payload, 'graph.nodes'));
-        self::assertSame('base-audience', data_get($payload, 'graph.selectedNodeId'));
+        self::assertCount(2, data_get($payload, 'graph.nodes'));
+        self::assertSame('start', data_get($payload, 'graph.nodes.0.type'));
+        self::assertSame('end', data_get($payload, 'graph.nodes.1.type'));
+        self::assertNull(data_get($payload, 'graph.selectedGroupId'));
+        self::assertCount(1, data_get($payload, 'graph.edges'));
+        self::assertSame('start-node', data_get($payload, 'graph.edges.0.from'));
+        self::assertSame('end-node', data_get($payload, 'graph.edges.0.to'));
+        self::assertSame('סוף המסע', data_get($payload, 'graph.nodes.1.subtitle'));
     }
 }

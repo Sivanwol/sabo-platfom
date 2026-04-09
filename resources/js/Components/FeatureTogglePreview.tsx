@@ -69,7 +69,7 @@ export default function FeatureTogglePreview({
                     height={isCompact ? 420 : 480}
                     payload={payload}
                     readOnly
-                    selectedNodeId={payload.graph.selectedNodeId || payload.graph.nodes[0]?.id || ''}
+                    selectedGroupId={payload.graph.selectedGroupId}
                 />
 
                 <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -100,7 +100,7 @@ export default function FeatureTogglePreview({
                                         innerRadius={42}
                                         outerRadius={62}
                                         paddingAngle={3}
-                                        stroke="rgba(255,255,255,0.08)"
+                                        stroke="var(--sabo-border-soft)"
                                         strokeWidth={2}
                                     >
                                         {segments.map((segment) => (
@@ -110,13 +110,13 @@ export default function FeatureTogglePreview({
                                     <Tooltip
                                         formatter={(value, _name, item) => [`${value ?? 0}`, String(item.payload.label ?? '')]}
                                         contentStyle={{
-                                            background: 'var(--sabo-surface-panel-strong)',
-                                            border: '1px solid var(--sabo-border-default)',
+                                            background: 'var(--sabo-tooltip-bg)',
+                                            border: '1px solid var(--sabo-tooltip-border)',
                                             borderRadius: '14px',
-                                            color: 'var(--sabo-text-primary)',
+                                            color: 'var(--sabo-tooltip-text)',
                                         }}
-                                        itemStyle={{ color: 'var(--sabo-text-primary)' }}
-                                        labelStyle={{ color: 'var(--sabo-text-secondary)' }}
+                                        itemStyle={{ color: 'var(--sabo-tooltip-text)' }}
+                                        labelStyle={{ color: 'var(--sabo-tooltip-text)' }}
                                     />
                                 </PieChart>
                             </ResponsiveContainer>

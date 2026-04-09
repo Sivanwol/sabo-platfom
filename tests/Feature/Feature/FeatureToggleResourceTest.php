@@ -208,17 +208,32 @@ class FeatureToggleResourceTest extends TestCase
         $this->actingAs($admin);
 
         Livewire::test(CreateFeatureToggle::class)
-            ->set('data.workflow_graph.selected_node_id', 'base-audience')
+            ->set('data.advanced_filters', [[
+                'logic' => 'AND',
+                'scope' => 'users',
+                'field' => 'role',
+                'operator' => 'eq',
+                'value' => 'admin',
+            ]])
+            ->set('data.workflow_graph.selected_group_id', 'condition-1')
             ->set('data.workflow_graph.viewport', [
                 'x' => 16,
                 'y' => -12,
                 'zoom' => 0.92,
             ])
-            ->assertSet('data.workflow_graph.selected_node_id', 'base-audience')
+            ->set('data.workflow_graph.group_positions.condition-1', [
+                'x' => 420,
+                'y' => 178,
+            ])
+            ->assertSet('data.workflow_graph.selected_group_id', 'condition-1')
             ->assertSet('data.workflow_graph.viewport', [
                 'x' => 16,
                 'y' => -12,
                 'zoom' => 0.92,
+            ])
+            ->assertSet('data.workflow_graph.group_positions.condition-1', [
+                'x' => 420,
+                'y' => 178,
             ])
             ->assertSet('featureTogglePreviewStatus', 'ready');
     }

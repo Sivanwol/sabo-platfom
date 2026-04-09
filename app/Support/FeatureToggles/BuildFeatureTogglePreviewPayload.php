@@ -83,11 +83,17 @@ class BuildFeatureTogglePreviewPayload
             ->filter(fn (mixed $filter): bool => is_array($filter))
             ->values();
 
-        [$graphNodes, $graphEdges] = $this->buildGraph(
+        [$graphNodes, $graphEdges, $groupPositions] = $this->buildGraph(
             audiencePresets: $audiencePresets,
             explicitUsersCount: $explicitUsersCount,
             existingCsvCount: $existingCsvCount,
             advancedFilters: $advancedFilters,
+            workflowGraph: is_array($conditions['workflow_graph'] ?? null) ? $conditions['workflow_graph'] : [],
+        );
+
+        $selectedGroupId = $this->resolveSelectedGroupId(
+            is_array($conditions['workflow_graph'] ?? null) ? $conditions['workflow_graph'] : [],
+            $advancedFilters->count(),
         );
 
         return [
@@ -163,12 +169,15 @@ class BuildFeatureTogglePreviewPayload
                 'conditionCount' => $advancedFilters->count(),
                 'maxConditionCount' => 5,
                 'nodeCount' => count($graphNodes),
+                'startNodeId' => 'start-node',
+                'endNodeId' => 'end-node',
                 'viewport' => [
                     'x' => (float) data_get($conditions, 'workflow_graph.viewport.x', 0),
                     'y' => (float) data_get($conditions, 'workflow_graph.viewport.y', 0),
                     'zoom' => (float) data_get($conditions, 'workflow_graph.viewport.zoom', 1),
                 ],
-                'selectedNodeId' => (string) data_get($conditions, 'workflow_graph.selected_node_id', 'base-audience'),
+                'selectedGroupId' => $selectedGroupId,
+                'groupPositions' => $groupPositions,
                 'nodes' => $graphNodes,
                 'edges' => $graphEdges,
                 'validationIssues' => [],
@@ -201,30 +210,66 @@ class BuildFeatureTogglePreviewPayload
     /**
      * @param  Collection<int, string>  $audiencePresets
      * @param  Collection<int, array<string, mixed>>  $advancedFilters
-     * @return array{0: array<int, array<string, mixed>>, 1: array<int, array<string, mixed>>}
+     * @param  array<string, mixed>  $workflowGraph
+     * @return array{0: array<int, array<string, mixed>>, 1: array<int, array<string, mixed>>, 2: array<string, array{x: float, y: float}>}
      */
     private function buildGraph(
         Collection $audiencePresets,
         int $explicitUsersCount,
         int $existingCsvCount,
         Collection $advancedFilters,
+        array $workflowGraph,
     ): array {
+        unset($audiencePresets, $explicitUsersCount, $existingCsvCount);
+
         $nodes = [];
         $edges = [];
+        $groupPositions = [];
+        $startX = 120;
+        $chainY = 214;
+        $startWidth = 164;
+        $startHeight = 88;
+        $groupGap = 220;
+        $groupPaddingX = 34;
+        $groupPaddingY = 26;
+        $nodeGap = 30;
+        $sourceWidth = 244;
+        $operatorWidth = 188;
+        $valueWidth = 244;
+        $nodeHeight = 132;
+        $groupWidth = ($groupPaddingX * 2) + $sourceWidth + $nodeGap + $operatorWidth + $nodeGap + $valueWidth;
+        $groupHeight = ($groupPaddingY * 2) + $nodeHeight;
+        $groupTop = $chainY - (int) round($groupHeight / 2);
 
-        if ($advancedFilters->isEmpty()) {
-            return [$nodes, $edges];
-        }
+        $nodes[] = [
+            'id' => 'start-node',
+            'type' => 'start',
+            'tone' => 'start',
+            'title' => 'Start',
+            'subtitle' => 'תחילת המסע',
+            'description' => '',
+            'badges' => [],
+            'summary' => [],
+            'x' => $startX,
+            'y' => $chainY - (int) round($startHeight / 2),
+        ];
+
+        $previousGroupId = null;
+        $lastGroupX = $startX + $startWidth;
 
         foreach ($advancedFilters as $index => $filter) {
-            $nodeBaseX = 96 + ($index * 760);
-            $nodeBaseY = 188;
             $group = $index + 1;
-            $sourceNodeId = 'condition-'.$group.'-source';
-            $logicNodeId = 'condition-'.$group.'-logic';
-            $valueNodeId = 'condition-'.$group.'-value';
-            $nextNodeId = $group === $advancedFilters->count() ? null : 'condition-'.($group + 1).'-source';
+            $groupId = 'condition-'.$group;
+            $defaultX = $startX + $startWidth + 120 + ($index * ($groupWidth + $groupGap));
+            $groupPosition = [
+                'x' => (float) data_get($workflowGraph, 'group_positions.'.$groupId.'.x', $defaultX),
+                'y' => (float) data_get($workflowGraph, 'group_positions.'.$groupId.'.y', $groupTop),
+            ];
+            $groupPositions[$groupId] = $groupPosition;
 
+            $sourceNodeId = $groupId.'-source';
+            $logicNodeId = $groupId.'-operator';
+            $valueNodeId = 'condition-'.$group.'-value';
             $field = (string) ($filter['field'] ?? '');
             $logic = Str::upper((string) ($filter['logic'] ?? 'AND'));
             $operator = (string) ($filter['operator'] ?? 'eq');
@@ -234,79 +279,90 @@ class BuildFeatureTogglePreviewPayload
                 'id' => $sourceNodeId,
                 'type' => 'condition_source',
                 'tone' => 'source',
-                'title' => 'תנאי '.$group.' · מקור',
+                'title' => 'Source',
                 'subtitle' => $this->translateWorkflowField($field),
-                'description' => 'מהו המקור שממנו לוקחים את הנתון להשוואה.',
-                'badges' => ['Source'],
-                'summary' => [
-                    'entity: '.$this->translateWorkflowScope((string) ($filter['scope'] ?? 'users')),
-                    'field: '.$this->translateWorkflowField($field),
-                ],
-                'x' => $nodeBaseX,
-                'y' => $nodeBaseY,
-                'group' => $group,
+                'description' => '',
+                'badges' => [],
+                'summary' => [],
+                'x' => $groupPosition['x'] + $groupPaddingX,
+                'y' => $groupPosition['y'] + $groupPaddingY,
+                'groupId' => $groupId,
                 'filterIndex' => $index,
             ];
             $nodes[] = [
                 'id' => $logicNodeId,
-                'type' => 'condition_logic',
-                'tone' => 'logic',
-                'logic' => $logic,
-                'title' => 'תנאי '.$group.' · לוגיקה',
+                'type' => 'condition_operator',
+                'tone' => 'operator',
+                'connector' => $logic,
+                'title' => 'Operator',
                 'subtitle' => $logic,
-                'description' => 'איך התנאי הזה מתחבר למסלול הקיים.',
-                'badges' => [$this->translateWorkflowLogic($logic)],
-                'summary' => [
-                    $this->buildWorkflowCardLabel($logic, $field, $operator, $value),
-                ],
-                'x' => $nodeBaseX + 230,
-                'y' => $nodeBaseY,
-                'group' => $group,
+                'description' => '',
+                'badges' => [],
+                'summary' => [],
+                'x' => $groupPosition['x'] + $groupPaddingX + $sourceWidth + $nodeGap,
+                'y' => $groupPosition['y'] + $groupPaddingY,
+                'groupId' => $groupId,
                 'filterIndex' => $index,
             ];
             $nodes[] = [
                 'id' => $valueNodeId,
                 'type' => 'condition_value',
                 'tone' => 'value',
-                'title' => 'תנאי '.$group.' · בדיקה',
+                'title' => 'Value',
                 'subtitle' => $this->translateWorkflowOperator($operator).' '.$value,
-                'description' => 'מול איזה ערך ואיזה סוג בדיקה רצים בפועל.',
-                'badges' => [$this->translateWorkflowOperator($operator)],
-                'summary' => [
-                    'value: '.$value,
-                ],
-                'x' => $nodeBaseX + 460,
-                'y' => $nodeBaseY,
-                'group' => $group,
+                'description' => '',
+                'badges' => [],
+                'summary' => [],
+                'x' => $groupPosition['x'] + $groupPaddingX + $sourceWidth + $nodeGap + $operatorWidth + $nodeGap,
+                'y' => $groupPosition['y'] + $groupPaddingY,
+                'groupId' => $groupId,
                 'filterIndex' => $index,
             ];
 
             $edges[] = [
-                'id' => $sourceNodeId.'-logic',
-                'from' => $sourceNodeId,
-                'to' => $logicNodeId,
-                'label' => 'מה בודקים',
-                'tone' => 'source',
+                'id' => ($previousGroupId ?? 'start-node').'-'.$groupId,
+                'from' => $previousGroupId ?? 'start-node',
+                'to' => $groupId,
+                'tone' => 'chain',
             ];
             $edges[] = [
-                'id' => $logicNodeId.'-value',
+                'id' => $sourceNodeId.'-'.$logicNodeId,
+                'from' => $sourceNodeId,
+                'to' => $logicNodeId,
+                'tone' => 'chain',
+            ];
+            $edges[] = [
+                'id' => $logicNodeId.'-'.$valueNodeId,
                 'from' => $logicNodeId,
                 'to' => $valueNodeId,
-                'label' => $logic,
-                'tone' => 'logic',
+                'tone' => 'chain',
             ];
-            if ($nextNodeId !== null) {
-                $edges[] = [
-                    'id' => $valueNodeId.'-next',
-                    'from' => $valueNodeId,
-                    'to' => $nextNodeId,
-                    'label' => 'התנאי הבא',
-                    'tone' => 'value',
-                ];
-            }
+
+            $previousGroupId = $groupId;
+            $lastGroupX = $groupPosition['x'] + $groupWidth;
         }
 
-        return [$nodes, $edges];
+        $nodes[] = [
+            'id' => 'end-node',
+            'type' => 'end',
+            'tone' => 'end',
+            'title' => 'End',
+            'subtitle' => 'סוף המסע',
+            'description' => '',
+            'badges' => [],
+            'summary' => [],
+            'x' => $advancedFilters->isEmpty() ? $startX + 440 : $lastGroupX + 188,
+            'y' => $chainY - (int) round($startHeight / 2),
+        ];
+
+        $edges[] = [
+            'id' => ($previousGroupId ?? 'start-node').'-end-node',
+            'from' => $previousGroupId ?? 'start-node',
+            'to' => 'end-node',
+            'tone' => 'chain',
+        ];
+
+        return [$nodes, $edges, $groupPositions];
     }
 
     private function buildGraphSummary(Collection $audiencePresets, int $explicitUsersCount, int $existingCsvCount, int $advancedFilterCount): string
@@ -357,6 +413,30 @@ class BuildFeatureTogglePreviewPayload
             $this->translateWorkflowOperator($operator),
             $value,
         );
+    }
+
+    /**
+     * @param  array<string, mixed>  $workflowGraph
+     */
+    private function resolveSelectedGroupId(array $workflowGraph, int $filterCount): ?string
+    {
+        $selectedGroupId = data_get($workflowGraph, 'selected_group_id');
+
+        if (is_string($selectedGroupId) && $selectedGroupId !== '') {
+            return $selectedGroupId;
+        }
+
+        $legacySelectedNodeId = (string) data_get($workflowGraph, 'selected_node_id', '');
+
+        if (preg_match('/^(condition-\d+)-/', $legacySelectedNodeId, $matches) === 1) {
+            return $matches[1];
+        }
+
+        if ($filterCount === 0) {
+            return null;
+        }
+
+        return 'condition-1';
     }
 
     private function translateWorkflowField(string $field): string

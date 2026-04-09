@@ -32,21 +32,40 @@ body {
 
     --sabo-surface-page: #fbf6ef;
     --sabo-surface-page-strong: #f4ebdf;
-    --sabo-surface-panel: rgba(255, 251, 245, 0.92);
-    --sabo-surface-panel-strong: rgba(255, 255, 255, 0.94);
-    --sabo-surface-soft: rgba(252, 245, 236, 0.82);
-    --sabo-surface-overlay: rgba(255, 249, 240, 0.94);
+    --sabo-surface-base: #fffaf4;
+    --sabo-surface-elevated: #fffdf9;
+    --sabo-surface-overlay: #fff8f1;
+    --sabo-surface-overlay-strong: #fffdfb;
+    --sabo-surface-muted: #f4ece0;
+    --sabo-surface-panel: var(--sabo-surface-elevated);
+    --sabo-surface-panel-strong: var(--sabo-surface-overlay-strong);
+    --sabo-surface-soft: var(--sabo-surface-muted);
 
+    --sabo-text-default: #2f2218;
     --sabo-text-strong: #251a12;
-    --sabo-text-primary: #483426;
-    --sabo-text-secondary: #6a5544;
-    --sabo-text-muted: #907a67;
+    --sabo-text-primary: var(--sabo-text-default);
+    --sabo-text-subtle: #6a5544;
+    --sabo-text-secondary: var(--sabo-text-subtle);
+    --sabo-text-disabled: #988270;
+    --sabo-text-muted: var(--sabo-text-disabled);
     --sabo-text-on-brand: #fffdf8;
 
     --sabo-border-soft: rgba(138, 104, 72, 0.12);
     --sabo-border-default: rgba(138, 104, 72, 0.18);
     --sabo-border-strong: rgba(138, 104, 72, 0.3);
     --sabo-ring-focus: rgba(218, 148, 47, 0.24);
+
+    --sabo-state-hover-bg: #f7ecdc;
+    --sabo-state-active-bg: #fde9cb;
+    --sabo-state-active-text: #6a3f12;
+    --sabo-state-active-icon: #cb7e17;
+    --sabo-state-selected-border: var(--sabo-brand-primary);
+    --sabo-state-disabled-bg: #efe5d8;
+    --sabo-state-disabled-text: #a28c79;
+
+    --sabo-tooltip-bg: #241913;
+    --sabo-tooltip-text: #fff7ec;
+    --sabo-tooltip-border: rgba(255, 222, 176, 0.2);
 
     --sabo-status-success: #117a56;
     --sabo-status-success-soft: rgba(17, 122, 86, 0.12);
@@ -65,6 +84,30 @@ body {
     --sabo-shadow-pressed: 0 12px 24px -18px rgba(77, 49, 25, 0.28);
     --sabo-glow-brand: 0 0 0 0.35rem rgba(244, 181, 76, 0.16);
     --sabo-blur-surface: blur(16px);
+
+    --sabo-workflow-canvas-grid: rgba(123, 91, 61, 0.12);
+    --sabo-workflow-arrow: #d49a45;
+    --sabo-workflow-group-bg: rgba(255, 253, 248, 0.68);
+    --sabo-workflow-group-border: rgba(138, 104, 72, 0.2);
+    --sabo-workflow-group-selected-bg: rgba(253, 233, 203, 0.88);
+    --sabo-workflow-group-selected-border: var(--sabo-brand-primary);
+    --sabo-workflow-group-shadow: inset 0 0 0 1px rgba(138, 104, 72, 0.08);
+    --sabo-workflow-group-selected-shadow: 0 0 0 1px rgba(218, 148, 47, 0.28);
+    --sabo-workflow-node-start-border: var(--sabo-brand-primary);
+    --sabo-workflow-node-start-bg: #fff0d1;
+    --sabo-workflow-node-start-text: var(--sabo-text-strong);
+    --sabo-workflow-node-end-border: #2e9c74;
+    --sabo-workflow-node-end-bg: #e8fff4;
+    --sabo-workflow-node-end-text: var(--sabo-text-strong);
+    --sabo-workflow-node-source-border: #d8a65c;
+    --sabo-workflow-node-source-bg: #fff9ef;
+    --sabo-workflow-node-source-text: var(--sabo-text-strong);
+    --sabo-workflow-node-operator-border: #5b9ed8;
+    --sabo-workflow-node-operator-bg: #eef7ff;
+    --sabo-workflow-node-operator-text: var(--sabo-text-strong);
+    --sabo-workflow-node-value-border: #53a57f;
+    --sabo-workflow-node-value-bg: #effcf5;
+    --sabo-workflow-node-value-text: var(--sabo-text-strong);
 
     --sabo-radius-control: 1rem;
     --sabo-radius-card: 1.6rem;
@@ -86,21 +129,40 @@ html.dark {
 
     --sabo-surface-page: #120f0c;
     --sabo-surface-page-strong: #18130f;
-    --sabo-surface-panel: rgba(27, 22, 17, 0.92);
-    --sabo-surface-panel-strong: rgba(34, 27, 21, 0.94);
-    --sabo-surface-soft: rgba(23, 18, 14, 0.82);
-    --sabo-surface-overlay: rgba(18, 14, 11, 0.9);
+    --sabo-surface-base: #1a1410;
+    --sabo-surface-elevated: #221a15;
+    --sabo-surface-overlay: #261d17;
+    --sabo-surface-overlay-strong: #2b211a;
+    --sabo-surface-muted: #19130f;
+    --sabo-surface-panel: var(--sabo-surface-elevated);
+    --sabo-surface-panel-strong: var(--sabo-surface-overlay-strong);
+    --sabo-surface-soft: var(--sabo-surface-muted);
 
+    --sabo-text-default: #efe3d5;
     --sabo-text-strong: #f7ede1;
-    --sabo-text-primary: #ebdccd;
-    --sabo-text-secondary: #c7b29c;
-    --sabo-text-muted: #9d866f;
+    --sabo-text-primary: var(--sabo-text-default);
+    --sabo-text-subtle: #cdb9a4;
+    --sabo-text-secondary: var(--sabo-text-subtle);
+    --sabo-text-disabled: #9f8974;
+    --sabo-text-muted: var(--sabo-text-disabled);
     --sabo-text-on-brand: #17110d;
 
     --sabo-border-soft: rgba(227, 190, 146, 0.1);
     --sabo-border-default: rgba(227, 190, 146, 0.16);
     --sabo-border-strong: rgba(234, 177, 92, 0.34);
     --sabo-ring-focus: rgba(234, 177, 92, 0.22);
+
+    --sabo-state-hover-bg: #31251d;
+    --sabo-state-active-bg: #4b341b;
+    --sabo-state-active-text: #ffe9c0;
+    --sabo-state-active-icon: #f0c57a;
+    --sabo-state-selected-border: var(--sabo-brand-primary);
+    --sabo-state-disabled-bg: #211914;
+    --sabo-state-disabled-text: #7e6d5f;
+
+    --sabo-tooltip-bg: #f7ede1;
+    --sabo-tooltip-text: #1d150f;
+    --sabo-tooltip-border: rgba(61, 43, 27, 0.16);
 
     --sabo-status-success: #63c79e;
     --sabo-status-success-soft: rgba(99, 199, 158, 0.16);
@@ -118,6 +180,30 @@ html.dark {
     --sabo-shadow-raised: 0 28px 56px -36px rgba(0, 0, 0, 0.6);
     --sabo-shadow-pressed: 0 12px 24px -18px rgba(0, 0, 0, 0.45);
     --sabo-glow-brand: 0 0 0 0.35rem rgba(234, 177, 92, 0.16);
+
+    --sabo-workflow-canvas-grid: rgba(235, 220, 205, 0.08);
+    --sabo-workflow-arrow: #efbf72;
+    --sabo-workflow-group-bg: rgba(34, 26, 21, 0.88);
+    --sabo-workflow-group-border: rgba(227, 190, 146, 0.18);
+    --sabo-workflow-group-selected-bg: rgba(75, 52, 27, 0.9);
+    --sabo-workflow-group-selected-border: var(--sabo-brand-primary);
+    --sabo-workflow-group-shadow: inset 0 0 0 1px rgba(227, 190, 146, 0.06);
+    --sabo-workflow-group-selected-shadow: 0 0 0 1px rgba(234, 177, 92, 0.22);
+    --sabo-workflow-node-start-border: var(--sabo-brand-primary);
+    --sabo-workflow-node-start-bg: #4a3217;
+    --sabo-workflow-node-start-text: #fff3df;
+    --sabo-workflow-node-end-border: #63c79e;
+    --sabo-workflow-node-end-bg: #173828;
+    --sabo-workflow-node-end-text: #effff6;
+    --sabo-workflow-node-source-border: #d1a86a;
+    --sabo-workflow-node-source-bg: #2e241c;
+    --sabo-workflow-node-source-text: #f4e7da;
+    --sabo-workflow-node-operator-border: #76b7ec;
+    --sabo-workflow-node-operator-bg: #1d2e3a;
+    --sabo-workflow-node-operator-text: #eef7ff;
+    --sabo-workflow-node-value-border: #63c79e;
+    --sabo-workflow-node-value-bg: #1b3526;
+    --sabo-workflow-node-value-text: #effcf5;
 }
 
 body.fi-body.fi-panel-backoffice {
@@ -166,15 +252,13 @@ body.fi-body.fi-panel-backoffice .fi-section,
 body.fi-body.fi-panel-backoffice .fi-dropdown-panel,
 body.fi-body.fi-panel-backoffice .fi-modal-window {
     border: 1px solid var(--sabo-border-soft);
-    background: var(--sabo-surface-panel);
+    background: var(--sabo-surface-elevated);
     box-shadow: var(--sabo-shadow-soft);
-    backdrop-filter: var(--sabo-blur-surface);
 }
 
 body.fi-body.fi-panel-backoffice .fi-sidebar,
 body.fi-body.fi-panel-backoffice .fi-topbar {
-    background:
-        linear-gradient(180deg, rgba(255, 252, 247, 0.94), rgba(250, 243, 232, 0.88));
+    background: var(--sabo-surface-overlay-strong);
 }
 
 html.dark body.fi-body.fi-panel-backoffice .fi-sidebar,
@@ -189,8 +273,7 @@ html.dark body.fi-body.fi-panel-backoffice .fi-modal-window {
 
 html.dark body.fi-body.fi-panel-backoffice .fi-sidebar,
 html.dark body.fi-body.fi-panel-backoffice .fi-topbar {
-    background:
-        linear-gradient(180deg, rgba(29, 23, 18, 0.94), rgba(18, 14, 11, 0.9));
+    background: var(--sabo-surface-overlay-strong);
 }
 
 html.dark body.fi-body.fi-panel-backoffice .fi-page-header-heading,
@@ -220,6 +303,83 @@ body.fi-body.fi-panel-backoffice .fi-section-content {
     color: var(--sabo-text-secondary);
 }
 
+body.fi-body.fi-panel-backoffice .fi-dropdown-panel,
+body.fi-body.fi-panel-backoffice .fi-modal-window,
+body.fi-body.fi-panel-backoffice .fi-modal-content,
+body.fi-body.fi-panel-backoffice .fi-modal-header,
+body.fi-body.fi-panel-backoffice .fi-modal-footer,
+body.fi-body.fi-panel-backoffice .fi-sidebar .fi-user-menu .fi-dropdown-panel,
+body.fi-body.fi-panel-backoffice .fi-topbar .fi-user-menu .fi-dropdown-panel,
+body.fi-body.fi-panel-backoffice [data-headlessui-state] .fi-dropdown-panel {
+    background: var(--sabo-surface-overlay-strong);
+    color: var(--sabo-text-primary);
+}
+
+body.fi-body.fi-panel-backoffice .fi-sidebar-item-btn,
+body.fi-body.fi-panel-backoffice .fi-sidebar-group-button,
+body.fi-body.fi-panel-backoffice .fi-topbar-item-btn,
+body.fi-body.fi-panel-backoffice .fi-topbar .fi-user-menu-trigger,
+body.fi-body.fi-panel-backoffice .fi-sidebar .fi-user-menu-trigger,
+body.fi-body.fi-panel-backoffice .fi-tabs-item {
+    color: var(--sabo-text-secondary);
+    transition:
+        background-color var(--sabo-transition-base),
+        color var(--sabo-transition-base),
+        border-color var(--sabo-transition-base),
+        box-shadow var(--sabo-transition-base);
+}
+
+body.fi-body.fi-panel-backoffice .fi-sidebar-item-btn:hover,
+body.fi-body.fi-panel-backoffice .fi-sidebar-group-button:hover,
+body.fi-body.fi-panel-backoffice .fi-topbar-item-btn:hover,
+body.fi-body.fi-panel-backoffice .fi-topbar .fi-user-menu-trigger:hover,
+body.fi-body.fi-panel-backoffice .fi-sidebar .fi-user-menu-trigger:hover,
+body.fi-body.fi-panel-backoffice .fi-tabs-item:hover,
+body.fi-body.fi-panel-backoffice .fi-dropdown-list-item:focus-visible,
+body.fi-body.fi-panel-backoffice .fi-dropdown-list-item:hover {
+    background: var(--sabo-state-hover-bg);
+    color: var(--sabo-text-primary);
+}
+
+body.fi-body.fi-panel-backoffice .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+body.fi-body.fi-panel-backoffice .fi-sidebar-item.fi-sidebar-item-has-active-child-items > .fi-sidebar-item-btn,
+body.fi-body.fi-panel-backoffice .fi-topbar-item.fi-active .fi-topbar-item-btn,
+body.fi-body.fi-panel-backoffice .fi-tabs-item[aria-selected='true'],
+body.fi-body.fi-panel-backoffice .fi-tabs-item[aria-current='page'],
+body.fi-body.fi-panel-backoffice .fi-pagination-item [aria-current='page'],
+body.fi-body.fi-panel-backoffice .fi-dropdown-list-item[aria-current='true'] {
+    background: var(--sabo-state-active-bg);
+    color: var(--sabo-state-active-text);
+    border-color: var(--sabo-state-selected-border);
+    box-shadow: inset 0 0 0 1px var(--sabo-state-selected-border);
+}
+
+body.fi-body.fi-panel-backoffice .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label,
+body.fi-body.fi-panel-backoffice .fi-sidebar-item.fi-sidebar-item-has-active-child-items > .fi-sidebar-item-btn > .fi-sidebar-item-label,
+body.fi-body.fi-panel-backoffice .fi-topbar-item.fi-active .fi-topbar-item-label,
+body.fi-body.fi-panel-backoffice .fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-icon,
+body.fi-body.fi-panel-backoffice .fi-sidebar-item.fi-sidebar-item-has-active-child-items > .fi-sidebar-item-btn .fi-sidebar-item-icon,
+body.fi-body.fi-panel-backoffice .fi-topbar-item.fi-active .fi-icon {
+    color: var(--sabo-state-active-text);
+}
+
+body.fi-body.fi-panel-backoffice .fi-sidebar .fi-user-menu-trigger,
+body.fi-body.fi-panel-backoffice .fi-topbar .fi-user-menu-trigger {
+    border: 1px solid var(--sabo-border-soft);
+    background: var(--sabo-surface-overlay);
+    box-shadow: var(--sabo-shadow-soft);
+}
+
+body.fi-body.fi-panel-backoffice .fi-sidebar-item-grouped-border-part {
+    background: var(--sabo-border-soft);
+}
+
+body.fi-body.fi-panel-backoffice .fi-sidebar-item.fi-active .fi-sidebar-item-grouped-border-part,
+body.fi-body.fi-panel-backoffice .fi-sidebar-item.fi-sidebar-item-has-active-child-items .fi-sidebar-item-grouped-border-part {
+    background: var(--sabo-state-selected-border);
+    opacity: 0.22;
+}
+
 body.fi-body.fi-panel-backoffice .fi-dropdown-list-item,
 body.fi-body.fi-panel-backoffice .fi-modal-close-btn {
     border-radius: 0.95rem;
@@ -232,7 +392,7 @@ body.fi-body.fi-panel-backoffice .fi-modal-close-btn {
 
 body.fi-body.fi-panel-backoffice .fi-dropdown-list-item:hover,
 body.fi-body.fi-panel-backoffice .fi-modal-close-btn:hover {
-    background: rgba(244, 181, 76, 0.12);
+    background: var(--sabo-state-hover-bg);
     color: var(--sabo-text-strong);
 }
 
@@ -335,8 +495,8 @@ body.fi-body.fi-panel-backoffice .fi-fo-checkbox,
 body.fi-body.fi-panel-backoffice .fi-fo-radio {
     border: 1px solid var(--sabo-border-default);
     border-radius: var(--sabo-radius-control);
-    background: rgba(255, 252, 248, 0.96);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    background: var(--sabo-surface-overlay-strong);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
     transition:
         border-color var(--sabo-transition-base),
         box-shadow var(--sabo-transition-base),
@@ -348,7 +508,7 @@ body.fi-body.fi-panel-backoffice .fi-input-wrp:hover,
 body.fi-body.fi-panel-backoffice .fi-select-input:hover,
 body.fi-body.fi-panel-backoffice textarea.fi-input:hover {
     border-color: var(--sabo-border-strong);
-    background: rgba(255, 255, 255, 0.98);
+    background: var(--sabo-surface-elevated);
 }
 
 body.fi-body.fi-panel-backoffice .fi-input-wrp:focus-within,
@@ -356,9 +516,9 @@ body.fi-body.fi-panel-backoffice .fi-select-input:focus-within,
 body.fi-body.fi-panel-backoffice textarea.fi-input:focus {
     border-color: rgba(218, 148, 47, 0.48);
     box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
         0 0 0 0.22rem var(--sabo-ring-focus);
-    background: #fffdfa;
+    background: var(--sabo-surface-overlay-strong);
 }
 
 body.fi-body.fi-panel-backoffice .fi-input,
@@ -378,7 +538,7 @@ html.dark body.fi-body.fi-panel-backoffice textarea.fi-input,
 html.dark body.fi-body.fi-panel-backoffice .fi-fo-checkbox,
 html.dark body.fi-body.fi-panel-backoffice .fi-fo-radio {
     border-color: rgba(227, 190, 146, 0.18);
-    background: rgba(24, 19, 15, 0.98);
+    background: var(--sabo-surface-overlay);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
 }
 
@@ -386,14 +546,14 @@ html.dark body.fi-body.fi-panel-backoffice .fi-input-wrp:hover,
 html.dark body.fi-body.fi-panel-backoffice .fi-select-input:hover,
 html.dark body.fi-body.fi-panel-backoffice textarea.fi-input:hover {
     border-color: rgba(234, 177, 92, 0.32);
-    background: rgba(29, 23, 18, 0.98);
+    background: var(--sabo-surface-overlay-strong);
 }
 
 html.dark body.fi-body.fi-panel-backoffice .fi-input-wrp:focus-within,
 html.dark body.fi-body.fi-panel-backoffice .fi-select-input:focus-within,
 html.dark body.fi-body.fi-panel-backoffice textarea.fi-input:focus {
     border-color: rgba(234, 177, 92, 0.44);
-    background: rgba(33, 26, 20, 0.98);
+    background: var(--sabo-surface-overlay-strong);
 }
 
 body.fi-body.fi-panel-backoffice .fi-icon-btn,
@@ -410,6 +570,15 @@ body.fi-body.fi-panel-backoffice .fi-btn {
     border-radius: 1.1rem;
     font-weight: 700;
     box-shadow: var(--sabo-shadow-soft);
+}
+
+body.fi-body.fi-panel-backoffice .fi-btn:disabled,
+body.fi-body.fi-panel-backoffice .fi-icon-btn:disabled {
+    background: var(--sabo-state-disabled-bg);
+    color: var(--sabo-state-disabled-text);
+    border-color: var(--sabo-border-soft);
+    box-shadow: none;
+    opacity: 1;
 }
 
 body.fi-body.fi-panel-backoffice .fi-btn:hover,
@@ -476,6 +645,9 @@ body.fi-body.fi-panel-backoffice .fi-badge {
     border-radius: 9999px;
     font-weight: 700;
     letter-spacing: 0.01em;
+    background: var(--sabo-state-hover-bg);
+    color: var(--sabo-text-primary);
+    border: 1px solid var(--sabo-border-soft);
 }
 
 body.fi-body.fi-panel-backoffice .fi-tabs-item,
@@ -494,7 +666,7 @@ body.fi-body.fi-panel-backoffice .fi-ta {
 body.fi-body.fi-panel-backoffice .fi-ta-header,
 body.fi-body.fi-panel-backoffice .fi-ta-filters,
 body.fi-body.fi-panel-backoffice .fi-ta-toolbar {
-    background: linear-gradient(180deg, rgba(255, 251, 245, 0.98), rgba(248, 240, 229, 0.9));
+    background: var(--sabo-surface-overlay);
 }
 
 html.dark body.fi-body.fi-panel-backoffice .fi-ta,
@@ -505,7 +677,7 @@ html.dark body.fi-body.fi-panel-backoffice .fi-ta table {
 html.dark body.fi-body.fi-panel-backoffice .fi-ta-header,
 html.dark body.fi-body.fi-panel-backoffice .fi-ta-filters,
 html.dark body.fi-body.fi-panel-backoffice .fi-ta-toolbar {
-    background: linear-gradient(180deg, rgba(31, 24, 18, 0.98), rgba(23, 18, 14, 0.92));
+    background: var(--sabo-surface-overlay);
 }
 
 html.dark body.fi-body.fi-panel-backoffice .fi-ta thead th {
@@ -545,7 +717,7 @@ body.fi-body.fi-panel-backoffice .fi-ta tbody tr {
 }
 
 body.fi-body.fi-panel-backoffice .fi-ta tbody tr:hover {
-    background: rgba(255, 248, 238, 0.9);
+    background: var(--sabo-state-hover-bg);
 }
 
 body.fi-body.fi-panel-backoffice .fi-ta tbody td {
@@ -555,7 +727,30 @@ body.fi-body.fi-panel-backoffice .fi-ta tbody td {
 body.fi-body.fi-panel-backoffice .fi-pagination-item button,
 body.fi-body.fi-panel-backoffice .fi-pagination-item span {
     border: 1px solid var(--sabo-border-soft);
-    background: rgba(255, 252, 247, 0.88);
+    background: var(--sabo-surface-overlay-strong);
+}
+
+body.fi-body.fi-panel-backoffice .tippy-box {
+    border: 1px solid var(--sabo-tooltip-border);
+    background: var(--sabo-tooltip-bg);
+    color: var(--sabo-tooltip-text);
+    box-shadow: var(--sabo-shadow-raised);
+}
+
+body.fi-body.fi-panel-backoffice .tippy-box[data-placement^='top'] > .tippy-arrow::before {
+    border-top-color: var(--sabo-tooltip-bg);
+}
+
+body.fi-body.fi-panel-backoffice .tippy-box[data-placement^='bottom'] > .tippy-arrow::before {
+    border-bottom-color: var(--sabo-tooltip-bg);
+}
+
+body.fi-body.fi-panel-backoffice .tippy-box[data-placement^='left'] > .tippy-arrow::before {
+    border-left-color: var(--sabo-tooltip-bg);
+}
+
+body.fi-body.fi-panel-backoffice .tippy-box[data-placement^='right'] > .tippy-arrow::before {
+    border-right-color: var(--sabo-tooltip-bg);
 }
 
 body.fi-body.fi-panel-backoffice.sabo-auth-body {

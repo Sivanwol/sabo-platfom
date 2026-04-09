@@ -86,8 +86,8 @@ trait InteractsWithFeatureToggleAudience
 
     public function initializeFeatureToggleAudienceExperience(): void
     {
-        if (blank(data_get($this, 'data.workflow_graph.selected_node_id'))) {
-            data_set($this, 'data.workflow_graph.selected_node_id', 'base-audience');
+        if (! is_array(data_get($this, 'data.workflow_graph.group_positions'))) {
+            data_set($this, 'data.workflow_graph.group_positions', []);
         }
 
         if (blank(data_get($this, 'data.workflow_graph.viewport'))) {
@@ -123,13 +123,13 @@ trait InteractsWithFeatureToggleAudience
     {
         $state = $this->currentFeatureToggleFormState();
         $payload = $this->getFeatureTogglePreviewPayload();
-        $selectedNodeId = (string) data_get($state, 'workflow_graph.selected_node_id', 'base-audience');
+        $selectedGroupId = $this->resolveFeatureToggleSelectedGroupId($state);
 
-        $payload['graph']['selectedNodeId'] = $selectedNodeId;
+        $payload['graph']['selectedGroupId'] = $selectedGroupId;
         $payload['graph']['validationIssues'] = $this->featureToggleValidationIssues;
         $payload['editor'] = [
             'readOnly' => false,
-            'selectedNodeId' => $selectedNodeId,
+            'selectedGroupId' => $selectedGroupId,
             'canAddCondition' => count(data_get($state, 'advanced_filters', [])) < 5,
             'selectedAudiencePresets' => $this->normalizeStringList(data_get($state, 'audience_presets', [])),
             'audiencePresetOptions' => collect(FeatureAudiencePreset::cases())
@@ -225,7 +225,7 @@ trait InteractsWithFeatureToggleAudience
                     'message' => 'בגרסה הזו אפשר להוסיף עד חמישה תנאים בלבד.',
                     'step' => 'קהל יעד',
                     'path' => 'data.advanced_filters',
-                    'nodeId' => 'result-node',
+                    'nodeId' => 'end-node',
                 ],
             ]);
 
@@ -241,7 +241,9 @@ trait InteractsWithFeatureToggleAudience
         ];
 
         data_set($this, 'data.advanced_filters', $advancedFilters);
-        data_set($this, 'data.workflow_graph.selected_node_id', 'condition-'.count($advancedFilters).'-source');
+        data_set($this, 'data.workflow_graph.group_positions', []);
+        data_set($this, 'data.workflow_graph.selected_group_id', $this->featureToggleGroupId(count($advancedFilters) - 1));
+        data_set($this, 'data.workflow_graph.selected_node_id', $this->featureToggleSourceNodeId(count($advancedFilters) - 1));
 
         $this->activeFeatureToggleWorkflowCard = count($advancedFilters) - 1;
         $this->refreshFeatureTogglePreviewState();
@@ -263,7 +265,9 @@ trait InteractsWithFeatureToggleAudience
         $advancedFilters = array_values($advancedFilters);
 
         data_set($this, 'data.advanced_filters', $advancedFilters);
-        data_set($this, 'data.workflow_graph.selected_node_id', $advancedFilters === [] ? 'base-audience' : 'condition-'.count($advancedFilters).'-source');
+        data_set($this, 'data.workflow_graph.group_positions', []);
+        data_set($this, 'data.workflow_graph.selected_group_id', $advancedFilters === [] ? null : $this->featureToggleGroupId(count($advancedFilters) - 1));
+        data_set($this, 'data.workflow_graph.selected_node_id', $advancedFilters === [] ? null : $this->featureToggleSourceNodeId(count($advancedFilters) - 1));
 
         if ($advancedFilters === []) {
             $this->activeFeatureToggleWorkflowCard = null;
@@ -283,13 +287,15 @@ trait InteractsWithFeatureToggleAudience
 
         if ($index === null || ! array_key_exists($index, $advancedFilters)) {
             $this->activeFeatureToggleWorkflowCard = null;
-            data_set($this, 'data.workflow_graph.selected_node_id', 'base-audience');
+            data_set($this, 'data.workflow_graph.selected_group_id', null);
+            data_set($this, 'data.workflow_graph.selected_node_id', null);
 
             return;
         }
 
         $this->activeFeatureToggleWorkflowCard = $index;
-        data_set($this, 'data.workflow_graph.selected_node_id', 'condition-'.($index + 1).'-source');
+        data_set($this, 'data.workflow_graph.selected_group_id', $this->featureToggleGroupId($index));
+        data_set($this, 'data.workflow_graph.selected_node_id', $this->featureToggleSourceNodeId($index));
         $this->pushFeatureToggleRendererPayloads();
     }
 
@@ -304,7 +310,13 @@ trait InteractsWithFeatureToggleAudience
             ->first(fn (array $validationIssue): bool => (string) ($validationIssue['id'] ?? '') === $issueId);
 
         if (is_array($issue) && filled($issue['nodeId'] ?? null)) {
+            $selectedGroupId = $this->extractFeatureToggleGroupId((string) $issue['nodeId']);
+
+            data_set($this, 'data.workflow_graph.selected_group_id', $selectedGroupId);
             data_set($this, 'data.workflow_graph.selected_node_id', (string) $issue['nodeId']);
+            $this->activeFeatureToggleWorkflowCard = $selectedGroupId !== null
+                ? $this->extractFeatureToggleGroupIndex($selectedGroupId)
+                : null;
         }
 
         $this->featureToggleValidationModalOpen = false;
@@ -476,12 +488,16 @@ trait InteractsWithFeatureToggleAudience
                 ->all(),
             'csv_emails' => $csvEmails,
             'workflow_graph' => [
-                'selected_node_id' => (string) data_get($data, 'workflow_graph.selected_node_id', 'base-audience'),
+                'selected_group_id' => $this->resolveFeatureToggleSelectedGroupId($data),
+                'selected_node_id' => $this->resolveFeatureToggleSelectedNodeId($data),
                 'viewport' => [
                     'x' => (float) data_get($data, 'workflow_graph.viewport.x', 0),
                     'y' => (float) data_get($data, 'workflow_graph.viewport.y', 0),
                     'zoom' => (float) data_get($data, 'workflow_graph.viewport.zoom', 1),
                 ],
+                'group_positions' => $this->normalizeFeatureToggleWorkflowGroupPositions(
+                    data_get($data, 'workflow_graph.group_positions', []),
+                ),
             ],
         ], fn (mixed $value): bool => is_array($value) ? $value !== [] : filled($value));
 
@@ -545,12 +561,14 @@ trait InteractsWithFeatureToggleAudience
             'csv_file' => null,
             'existing_csv_emails' => $conditions['csv_emails'] ?? $legacyEmailTargets,
             'workflow_graph' => $conditions['workflow_graph'] ?? [
-                'selected_node_id' => 'base-audience',
+                'selected_group_id' => null,
+                'selected_node_id' => null,
                 'viewport' => [
                     'x' => 0,
                     'y' => 0,
                     'zoom' => 1,
                 ],
+                'group_positions' => [],
             ],
         ];
     }
@@ -856,7 +874,24 @@ trait InteractsWithFeatureToggleAudience
             $index = (int) Str::before(Str::after($dataPath, 'advanced_filters.'), '.');
 
             $this->activeFeatureToggleWorkflowCard = $index;
-            data_set($this, 'data.workflow_graph.selected_node_id', 'condition-'.($index + 1).'-source');
+            data_set($this, 'data.workflow_graph.selected_group_id', $this->featureToggleGroupId($index));
+            data_set($this, 'data.workflow_graph.selected_node_id', $this->featureToggleSourceNodeId($index));
+
+            return;
+        }
+
+        if ($dataPath === 'workflow_graph.selected_group_id') {
+            $selectedGroupId = data_get($this, 'data.workflow_graph.selected_group_id');
+
+            if (! is_string($selectedGroupId) || $selectedGroupId === '') {
+                $this->activeFeatureToggleWorkflowCard = null;
+                data_set($this, 'data.workflow_graph.selected_node_id', null);
+
+                return;
+            }
+
+            $this->activeFeatureToggleWorkflowCard = $this->extractFeatureToggleGroupIndex($selectedGroupId);
+            data_set($this, 'data.workflow_graph.selected_node_id', $selectedGroupId.'-source');
 
             return;
         }
@@ -868,14 +903,16 @@ trait InteractsWithFeatureToggleAudience
 
         if ($advancedFilters === []) {
             $this->activeFeatureToggleWorkflowCard = null;
-            data_set($this, 'data.workflow_graph.selected_node_id', 'base-audience');
+            data_set($this, 'data.workflow_graph.selected_group_id', null);
+            data_set($this, 'data.workflow_graph.selected_node_id', null);
 
             return;
         }
 
         if ($this->activeFeatureToggleWorkflowCard === null || ! array_key_exists($this->activeFeatureToggleWorkflowCard, $advancedFilters)) {
             $this->activeFeatureToggleWorkflowCard = 0;
-            data_set($this, 'data.workflow_graph.selected_node_id', 'condition-1-source');
+            data_set($this, 'data.workflow_graph.selected_group_id', $this->featureToggleGroupId(0));
+            data_set($this, 'data.workflow_graph.selected_node_id', $this->featureToggleSourceNodeId(0));
         }
     }
 
@@ -887,6 +924,98 @@ trait InteractsWithFeatureToggleAudience
 
         $this->dispatch('feature-toggle-editor-payload', livewireId: $this->getId(), payload: $payload);
         $this->dispatch('feature-toggle-preview-payload', livewireId: $this->getId(), payload: $payload);
+    }
+
+    private function featureToggleGroupId(int $index): string
+    {
+        return 'condition-'.($index + 1);
+    }
+
+    private function featureToggleSourceNodeId(int $index): string
+    {
+        return $this->featureToggleGroupId($index).'-source';
+    }
+
+    private function extractFeatureToggleGroupId(string $nodeId): ?string
+    {
+        if (preg_match('/^(condition-\d+)-/', $nodeId, $matches) === 1) {
+            return $matches[1];
+        }
+
+        return null;
+    }
+
+    private function extractFeatureToggleGroupIndex(string $groupId): int
+    {
+        $groupNumber = (int) Str::after($groupId, 'condition-');
+
+        return max($groupNumber - 1, 0);
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     */
+    private function resolveFeatureToggleSelectedGroupId(array $state): ?string
+    {
+        $selectedGroupId = data_get($state, 'workflow_graph.selected_group_id');
+
+        if (is_string($selectedGroupId) && $selectedGroupId !== '') {
+            return $selectedGroupId;
+        }
+
+        $selectedNodeId = data_get($state, 'workflow_graph.selected_node_id');
+
+        if (is_string($selectedNodeId) && $selectedNodeId !== '') {
+            return $this->extractFeatureToggleGroupId($selectedNodeId);
+        }
+
+        $advancedFilters = collect(data_get($state, 'advanced_filters', []))
+            ->filter(fn (mixed $filter): bool => is_array($filter))
+            ->values()
+            ->all();
+
+        if ($advancedFilters === []) {
+            return null;
+        }
+
+        return $this->featureToggleGroupId(0);
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     */
+    private function resolveFeatureToggleSelectedNodeId(array $state): ?string
+    {
+        $selectedNodeId = data_get($state, 'workflow_graph.selected_node_id');
+
+        if (is_string($selectedNodeId) && $selectedNodeId !== '') {
+            return $selectedNodeId;
+        }
+
+        $selectedGroupId = $this->resolveFeatureToggleSelectedGroupId($state);
+
+        return $selectedGroupId !== null ? $selectedGroupId.'-source' : null;
+    }
+
+    /**
+     * @return array<string, array{x: float, y: float}>
+     */
+    private function normalizeFeatureToggleWorkflowGroupPositions(mixed $positions): array
+    {
+        return collect(is_array($positions) ? $positions : [])
+            ->mapWithKeys(function (mixed $position, mixed $groupId): array {
+                if (! is_array($position) || ! is_string($groupId) || $groupId === '') {
+                    return [];
+                }
+
+                return [
+                    $groupId => [
+                        'x' => (float) ($position['x'] ?? 0),
+                        'y' => (float) ($position['y'] ?? 0),
+                    ],
+                ];
+            })
+            ->all();
     }
 
     /**
@@ -951,7 +1080,7 @@ trait InteractsWithFeatureToggleAudience
                 'message' => 'ה-workflow הזה מוגבל לעד חמישה תנאים.',
                 'step' => 'קהל יעד',
                 'path' => 'data.advanced_filters',
-                'nodeId' => 'result-node',
+                'nodeId' => 'end-node',
             ];
         }
 

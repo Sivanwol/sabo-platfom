@@ -49,109 +49,88 @@ const payload: FeatureTogglePreviewPayload = {
         hint: 'Zoom: גלגלת או +/- | Fit: F | Reset: 0',
         conditionCount: 2,
         maxConditionCount: 5,
-        nodeCount: 10,
+        nodeCount: 5,
+        startNodeId: 'start-node',
+        endNodeId: 'end-node',
         viewport: { x: 0, y: 0, zoom: 1 },
-        selectedNodeId: 'result-node',
+        selectedGroupId: 'condition-1',
+        groupPositions: {
+            'condition-1': { x: 360, y: 162 },
+        },
         nodes: [
             {
-                id: 'base-audience',
-                type: 'base_audience',
-                tone: 'base',
-                title: 'Base Audience',
-                subtitle: 'כל המשתמשים העסקיים',
-                description: 'מכאן מתחיל קהל הבסיס.',
-                badges: ['1 קבוצות'],
-                summary: ['כל המשתמשים העסקיים'],
-                x: 40,
+                id: 'start-node',
+                type: 'start',
+                tone: 'start',
+                title: 'Start',
+                subtitle: 'תחילת המסע',
+                description: '',
+                badges: [],
+                summary: [],
+                x: 120,
                 y: 170,
-            },
-            {
-                id: 'explicit-users',
-                type: 'explicit_users',
-                tone: 'manual',
-                title: 'Explicit Users',
-                subtitle: '2 משתמשים',
-                description: 'משתמשים שנכנסים ידנית לקהל.',
-                badges: ['מקור ידני'],
-                summary: ['2 משתמשים מפורשים'],
-                x: 280,
-                y: 48,
-            },
-            {
-                id: 'csv-emails',
-                type: 'csv_emails',
-                tone: 'manual',
-                title: 'CSV Emails',
-                subtitle: '1 כתובות',
-                description: 'כתובות שמצטרפות לקהל מתוך CSV.',
-                badges: ['מקור CSV'],
-                summary: ['1 כתובות שמורות'],
-                x: 280,
-                y: 296,
             },
             {
                 id: 'condition-1-source',
                 type: 'condition_source',
                 tone: 'source',
-                title: 'תנאי 1 · מקור',
+                title: 'Source',
                 subtitle: 'Role',
-                description: 'מהו המקור שממנו לוקחים את הנתון להשוואה.',
-                badges: ['Source'],
-                summary: ['entity: users', 'field: Role'],
-                x: 620,
-                y: 72,
+                description: '',
+                badges: [],
+                summary: [],
+                x: 394,
+                y: 188,
                 filterIndex: 0,
-                group: 1,
+                groupId: 'condition-1',
             },
             {
-                id: 'condition-1-logic',
-                type: 'condition_logic',
-                tone: 'logic',
-                logic: 'AND',
-                title: 'תנאי 1 · לוגיקה',
+                id: 'condition-1-operator',
+                type: 'condition_operator',
+                tone: 'operator',
+                title: 'Operator',
                 subtitle: 'AND',
-                description: 'איך התנאי הזה מתחבר למסלול הקיים.',
-                badges: ['וגם'],
-                summary: ['וגם Role = admin'],
-                x: 790,
-                y: 220,
+                description: '',
+                badges: [],
+                summary: [],
+                x: 668,
+                y: 188,
                 filterIndex: 0,
-                group: 1,
+                groupId: 'condition-1',
+                connector: 'AND',
             },
             {
                 id: 'condition-1-value',
                 type: 'condition_value',
                 tone: 'value',
-                title: 'תנאי 1 · בדיקה',
+                title: 'Value',
                 subtitle: '= admin',
-                description: 'מול איזה ערך ואיזה סוג בדיקה רצים בפועל.',
-                badges: ['='],
-                summary: ['value: admin'],
-                x: 960,
-                y: 72,
+                description: '',
+                badges: [],
+                summary: [],
+                x: 886,
+                y: 188,
                 filterIndex: 0,
-                group: 1,
+                groupId: 'condition-1',
             },
             {
-                id: 'result-node',
-                type: 'result',
-                tone: 'result',
-                title: 'Result',
-                subtitle: '8 / 12',
-                description: 'כאן רואים את גודל הקהל הסופי אחרי כל מקורות הכניסה והבדיקות.',
-                badges: ['66.67%'],
-                summary: ['8 משתמשים יקבלו את הפיצ׳ר כרגע.', 'מבוסס תנאי גישה'],
-                x: 1660,
+                id: 'end-node',
+                type: 'end',
+                tone: 'end',
+                title: 'End',
+                subtitle: 'סוף המסע',
+                description: '',
+                badges: [],
+                summary: [],
+                x: 1352,
                 y: 170,
             },
         ],
         edges: [
-            { id: 'base-anchor', from: 'base-audience', to: 'condition-1-source', label: 'קהל בסיס', tone: 'base' },
-            { id: 'explicit-anchor', from: 'explicit-users', to: 'condition-1-source', label: 'תוספת ידנית', tone: 'manual' },
-            { id: 'csv-anchor', from: 'csv-emails', to: 'condition-1-source', label: 'תוספת CSV', tone: 'manual' },
-            { id: 'condition-1-source-logic', from: 'condition-1-source', to: 'condition-1-logic', label: 'מה בודקים', tone: 'source' },
-            { id: 'condition-1-logic-value', from: 'condition-1-logic', to: 'condition-1-value', label: 'AND', tone: 'logic' },
-            { id: 'condition-1-value-next', from: 'condition-1-value', to: 'result-node', label: 'תוצאה', tone: 'value' },
+            { id: 'start-node-condition-1', from: 'start-node', to: 'condition-1', tone: 'chain' },
+            { id: 'condition-1-source-condition-1-operator', from: 'condition-1-source', to: 'condition-1-operator', tone: 'chain' },
+            { id: 'condition-1-operator-condition-1-value', from: 'condition-1-operator', to: 'condition-1-value', tone: 'chain' },
+            { id: 'condition-1-end-node', from: 'condition-1', to: 'end-node', tone: 'chain' },
         ],
         validationIssues: [],
     },
@@ -179,10 +158,9 @@ describe('FeatureTogglePreview', () => {
 
         expect(screen.getByText('TEST_V1')).toBeVisible();
         expect(screen.getByText('Workflow עם 2 תנאים מתוך 5')).toBeVisible();
-        expect(screen.getAllByText('Base Audience').length).toBeGreaterThan(0);
-        expect(screen.getAllByText('Explicit Users').length).toBeGreaterThan(0);
-        expect(screen.getAllByText('CSV Emails').length).toBeGreaterThan(0);
-        expect(screen.getAllByText('Result').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Start').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('End').length).toBeGreaterThan(0);
+        expect(screen.queryByText('Base Audience')).toBeNull();
         expect(screen.getByText('Zoom: גלגלת או +/- | Fit: F | Reset: 0')).toBeVisible();
         expect(screen.getByText('מסננים מתקדמים')).toBeVisible();
         expect(screen.getByTestId('responsive-container')).toBeInTheDocument();
@@ -198,6 +176,31 @@ describe('FeatureTogglePreview', () => {
         render(<FeatureTogglePreview payload={{ ...payload, status: 'error', error: 'חישוב הקהל האחרון נכשל' }} />);
 
         expect(screen.getByText('חישוב הקהל האחרון נכשל')).toBeVisible();
-        expect(screen.getAllByText('Result').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('End').length).toBeGreaterThan(0);
+    });
+
+    it('falls back to supported node tones when a legacy workflow payload is received', () => {
+        const legacyPayload = {
+            ...payload,
+            graph: {
+                ...payload.graph,
+                nodes: payload.graph.nodes.map((node) => {
+                    if (node.id !== 'condition-1-source') {
+                        return node;
+                    }
+
+                    return {
+                        ...node,
+                        type: 'base_audience',
+                        tone: undefined,
+                    };
+                }),
+            },
+        } as unknown as FeatureTogglePreviewPayload;
+
+        render(<FeatureTogglePreview payload={legacyPayload} />);
+
+        expect(screen.getAllByText('Start').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Role').length).toBeGreaterThan(0);
     });
 });

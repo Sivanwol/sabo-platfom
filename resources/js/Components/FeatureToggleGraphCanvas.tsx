@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type MouseEvent as ReactMouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import type {
     FeatureToggleGraphEdge,
@@ -6,227 +6,447 @@ import type {
     FeatureTogglePreviewPayload,
 } from '@/types/featureTogglePreview';
 
-const TONE_STYLES: Record<FeatureToggleGraphNode['tone'], { border: string; background: string; glow: string }> = {
-    base: {
-        border: 'var(--sabo-brand-primary)',
-        background: 'color-mix(in srgb, var(--sabo-brand-primary) 14%, var(--sabo-surface-panel) 86%)',
-        glow: '0 0 0 1px color-mix(in srgb, var(--sabo-brand-primary) 24%, transparent)',
+const TONE_STYLES: Record<'start' | 'end' | 'source' | 'operator' | 'value', { border: string; background: string; text: string }> = {
+    start: {
+        border: 'var(--sabo-workflow-node-start-border)',
+        background: 'var(--sabo-workflow-node-start-bg)',
+        text: 'var(--sabo-workflow-node-start-text)',
     },
-    manual: {
-        border: 'var(--sabo-status-info, #5ea8ff)',
-        background: 'color-mix(in srgb, var(--sabo-status-info, #5ea8ff) 12%, var(--sabo-surface-panel) 88%)',
-        glow: '0 0 0 1px color-mix(in srgb, var(--sabo-status-info, #5ea8ff) 20%, transparent)',
+    end: {
+        border: 'var(--sabo-workflow-node-end-border)',
+        background: 'var(--sabo-workflow-node-end-bg)',
+        text: 'var(--sabo-workflow-node-end-text)',
     },
     source: {
-        border: 'var(--sabo-text-secondary)',
-        background: 'color-mix(in srgb, var(--sabo-surface-panel-strong) 72%, var(--sabo-brand-secondary) 28%)',
-        glow: '0 0 0 1px color-mix(in srgb, var(--sabo-text-secondary) 18%, transparent)',
+        border: 'var(--sabo-workflow-node-source-border)',
+        background: 'var(--sabo-workflow-node-source-bg)',
+        text: 'var(--sabo-workflow-node-source-text)',
     },
-    logic: {
-        border: 'var(--sabo-brand-primary-strong)',
-        background: 'color-mix(in srgb, var(--sabo-brand-primary-soft) 36%, var(--sabo-surface-panel) 64%)',
-        glow: '0 0 0 1px color-mix(in srgb, var(--sabo-brand-primary-strong) 26%, transparent)',
+    operator: {
+        border: 'var(--sabo-workflow-node-operator-border)',
+        background: 'var(--sabo-workflow-node-operator-bg)',
+        text: 'var(--sabo-workflow-node-operator-text)',
     },
     value: {
-        border: 'var(--sabo-status-success, #4fa37b)',
-        background: 'color-mix(in srgb, var(--sabo-status-success, #4fa37b) 12%, var(--sabo-surface-panel) 88%)',
-        glow: '0 0 0 1px color-mix(in srgb, var(--sabo-status-success, #4fa37b) 20%, transparent)',
-    },
-    result: {
-        border: 'var(--sabo-brand-primary)',
-        background: 'color-mix(in srgb, var(--sabo-brand-primary) 18%, var(--sabo-surface-panel-strong) 82%)',
-        glow: '0 0 0 1px color-mix(in srgb, var(--sabo-brand-primary) 26%, transparent)',
+        border: 'var(--sabo-workflow-node-value-border)',
+        background: 'var(--sabo-workflow-node-value-bg)',
+        text: 'var(--sabo-workflow-node-value-text)',
     },
 };
 
-const LOGIC_STYLES: Record<string, { border: string; background: string }> = {
-    AND: { border: 'var(--sabo-brand-primary)', background: 'color-mix(in srgb, var(--sabo-brand-primary) 20%, transparent)' },
-    OR: { border: 'var(--sabo-status-info, #5ea8ff)', background: 'color-mix(in srgb, var(--sabo-status-info, #5ea8ff) 18%, transparent)' },
-    NOT: { border: '#d46c6c', background: 'rgba(212,108,108,0.14)' },
-    NOR: { border: '#8c7a9a', background: 'rgba(140,122,154,0.15)' },
-    XOR: { border: '#63b2a9', background: 'rgba(99,178,169,0.16)' },
-};
+const START_END_WIDTH = 164;
+const START_END_HEIGHT = 88;
+const SOURCE_WIDTH = 244;
+const OPERATOR_WIDTH = 188;
+const VALUE_WIDTH = 244;
+const NODE_HEIGHT = 132;
+const GROUP_PADDING_X = 34;
+const GROUP_PADDING_Y = 26;
+const GROUP_NODE_GAP = 30;
+const GROUP_WIDTH = (GROUP_PADDING_X * 2) + SOURCE_WIDTH + GROUP_NODE_GAP + OPERATOR_WIDTH + GROUP_NODE_GAP + VALUE_WIDTH;
+const GROUP_HEIGHT = (GROUP_PADDING_Y * 2) + NODE_HEIGHT;
+const POPOVER_WIDTH = 420;
 
-const EDGE_STYLES: Record<FeatureToggleGraphEdge['tone'], string> = {
-    base: 'var(--sabo-brand-primary)',
-    manual: 'var(--sabo-status-info, #5ea8ff)',
-    source: 'var(--sabo-text-secondary)',
-    logic: 'var(--sabo-brand-primary-strong)',
-    value: 'var(--sabo-status-success, #4fa37b)',
-};
+interface GroupPosition {
+    x: number;
+    y: number;
+}
+
+interface GroupBounds {
+    minX: number;
+    minY: number;
+    maxX: number;
+    maxY: number;
+    width: number;
+    height: number;
+    centerY: number;
+}
 
 interface FeatureToggleGraphCanvasProps {
     payload: FeatureTogglePreviewPayload;
-    selectedNodeId: string;
-    onSelectNode?: (nodeId: string) => void;
+    selectedGroupId: string | null;
+    onSelectGroup?: (groupId: string | null) => void;
     onViewportChange?: (viewport: { x: number; y: number; zoom: number }) => void;
+    onGroupPositionChange?: (groupId: string, position: GroupPosition) => void;
     onAddCondition?: () => void;
+    popoverGroupId?: string | null;
+    popoverContent?: ReactNode;
+    onClosePopover?: () => void;
     readOnly?: boolean;
     height?: number;
 }
 
+interface DragGroupState {
+    groupId: string;
+    startClientX: number;
+    startClientY: number;
+    originPosition: GroupPosition;
+    didMove: boolean;
+}
+
+interface AnchorPoint {
+    x: number;
+    y: number;
+}
+
+function clamp(value: number, min: number, max: number): number {
+    return Math.min(Math.max(value, min), max);
+}
+
+function resolveNodeToneStyle(node: FeatureToggleGraphNode): { border: string; background: string; text: string } {
+    const rawTone = (node as { tone?: string }).tone;
+
+    if (typeof rawTone === 'string' && rawTone in TONE_STYLES) {
+        return TONE_STYLES[rawTone as keyof typeof TONE_STYLES];
+    }
+
+    const rawType = (node as { type?: string }).type;
+
+    if (rawType === 'start') {
+        return TONE_STYLES.start;
+    }
+
+    if (rawType === 'end' || rawType === 'result') {
+        return TONE_STYLES.end;
+    }
+
+    if (rawType === 'condition_operator' || rawType === 'condition_logic') {
+        return TONE_STYLES.operator;
+    }
+
+    if (rawType === 'condition_value') {
+        return TONE_STYLES.value;
+    }
+
+    return TONE_STYLES.source;
+}
+
 function getNodeSize(node: FeatureToggleGraphNode): { width: number; height: number } {
-    if (node.type === 'condition_logic') {
-        return { width: 148, height: 110 };
+    const rawType = (node as { type?: string }).type;
+
+    if (rawType === 'start' || rawType === 'end' || rawType === 'result') {
+        return { width: START_END_WIDTH, height: START_END_HEIGHT };
     }
 
-    if (node.type === 'result') {
-        return { width: 232, height: 124 };
+    if (rawType === 'condition_operator' || rawType === 'condition_logic') {
+        return { width: OPERATOR_WIDTH, height: NODE_HEIGHT };
     }
 
-    return { width: 214, height: 118 };
+    if (rawType === 'condition_value') {
+        return { width: VALUE_WIDTH, height: NODE_HEIGHT };
+    }
+
+    return { width: SOURCE_WIDTH, height: NODE_HEIGHT };
 }
 
-function buildEdgePath(fromNode: FeatureToggleGraphNode, toNode: FeatureToggleGraphNode): string {
-    const fromSize = getNodeSize(fromNode);
-    const toSize = getNodeSize(toNode);
-    const startX = fromNode.x + fromSize.width;
-    const startY = fromNode.y + (fromSize.height / 2);
-    const endX = toNode.x;
-    const endY = toNode.y + (toSize.height / 2);
-    const curve = Math.max((endX - startX) / 2, 60);
+function buildEdgePath(start: AnchorPoint, end: AnchorPoint): string {
+    const distance = Math.max(end.x - start.x, 1);
+    const curve = clamp(distance * 0.32, 56, 140);
 
-    return `M ${startX} ${startY} C ${startX + curve} ${startY}, ${endX - curve} ${endY}, ${endX} ${endY}`;
+    return `M ${start.x} ${start.y} C ${start.x + curve} ${start.y}, ${end.x - curve} ${end.y}, ${end.x} ${end.y}`;
 }
 
-function getCanvasBounds(nodes: FeatureToggleGraphNode[]): { minX: number; minY: number; maxX: number; maxY: number } {
-    const minX = Math.min(...nodes.map((node) => node.x));
-    const minY = Math.min(...nodes.map((node) => node.y));
-    const maxX = Math.max(...nodes.map((node) => node.x + getNodeSize(node).width));
-    const maxY = Math.max(...nodes.map((node) => node.y + getNodeSize(node).height));
+function getConditionIndex(groupId: string): string {
+    const match = groupId.match(/condition-(\d+)/);
 
-    return { minX, minY, maxX, maxY };
-}
-
-function getGroupBounds(nodes: FeatureToggleGraphNode[]): { minX: number; minY: number; maxX: number; maxY: number } {
-    const bounds = getCanvasBounds(nodes);
-
-    return {
-        minX: bounds.minX - 28,
-        minY: bounds.minY - 34,
-        maxX: bounds.maxX + 28,
-        maxY: bounds.maxY + 28,
-    };
+    return match?.[1] ?? groupId;
 }
 
 export default function FeatureToggleGraphCanvas({
     payload,
-    selectedNodeId,
-    onSelectNode,
+    selectedGroupId,
+    onSelectGroup,
     onViewportChange,
+    onGroupPositionChange,
     onAddCondition,
+    popoverGroupId = null,
+    popoverContent = null,
+    onClosePopover,
     readOnly = false,
-    height = 520,
+    height = 540,
 }: FeatureToggleGraphCanvasProps) {
     const containerRef = useRef<HTMLDivElement | null>(null);
+    const hasAutoCenteredRef = useRef(false);
+    const previousConditionCountRef = useRef(payload.graph.conditionCount);
     const [viewport, setViewport] = useState(payload.graph.viewport);
     const [showHelp, setShowHelp] = useState(false);
-    const [dragOrigin, setDragOrigin] = useState<{ x: number; y: number; viewportX: number; viewportY: number } | null>(null);
-    const conditionGroups = Array.from(
-        payload.graph.nodes.reduce((groups, node) => {
-            if (node.group === undefined) {
-                return groups;
-            }
-
-            const currentGroup = groups.get(node.group) ?? [];
-            currentGroup.push(node);
-            groups.set(node.group, currentGroup);
-
-            return groups;
-        }, new Map<number, FeatureToggleGraphNode[]>()),
-    );
+    const [panOrigin, setPanOrigin] = useState<{ x: number; y: number; viewportX: number; viewportY: number } | null>(null);
+    const [draggedGroup, setDraggedGroup] = useState<DragGroupState | null>(null);
+    const [groupPositions, setGroupPositions] = useState<Record<string, GroupPosition>>(payload.graph.groupPositions);
 
     useEffect(() => {
         setViewport(payload.graph.viewport);
     }, [payload.graph.viewport.x, payload.graph.viewport.y, payload.graph.viewport.zoom]);
 
-    const updateViewport = (nextViewport: { x: number; y: number; zoom: number }) => {
+    useEffect(() => {
+        setGroupPositions(payload.graph.groupPositions);
+    }, [payload.graph.groupPositions, payload.graph.conditionCount]);
+
+    const conditionGroups = useMemo(() => {
+        return Array.from(
+            payload.graph.nodes.reduce((groups, node) => {
+                if (! node.groupId) {
+                    return groups;
+                }
+
+                const existingNodes = groups.get(node.groupId) ?? [];
+                existingNodes.push(node);
+                groups.set(node.groupId, existingNodes);
+
+                return groups;
+            }, new Map<string, FeatureToggleGraphNode[]>()),
+        ).sort(([firstGroupId], [secondGroupId]) => firstGroupId.localeCompare(secondGroupId, undefined, { numeric: true }));
+    }, [payload.graph.nodes]);
+
+    const translatedNodes = useMemo(() => {
+        return payload.graph.nodes.map((node) => {
+            if (! node.groupId) {
+                return node;
+            }
+
+            const payloadPosition = payload.graph.groupPositions[node.groupId];
+            const localPosition = groupPositions[node.groupId] ?? payloadPosition;
+
+            if (! payloadPosition || ! localPosition) {
+                return node;
+            }
+
+            return {
+                ...node,
+                x: node.x + (localPosition.x - payloadPosition.x),
+                y: node.y + (localPosition.y - payloadPosition.y),
+            };
+        });
+    }, [groupPositions, payload.graph.groupPositions, payload.graph.nodes]);
+
+    const nodesById = useMemo(() => {
+        return new Map(translatedNodes.map((node) => [node.id, node]));
+    }, [translatedNodes]);
+
+    const groupBoundsById = useMemo(() => {
+        return conditionGroups.reduce((bounds, [groupId, nodes]) => {
+            const sourceNode = nodes.find((node) => node.type === 'condition_source') ?? nodes[0];
+            const payloadPosition = payload.graph.groupPositions[groupId];
+            const localPosition = groupPositions[groupId] ?? payloadPosition ?? {
+                x: sourceNode?.x ?? 0,
+                y: (sourceNode?.y ?? 0) - GROUP_PADDING_Y,
+            };
+
+            bounds[groupId] = {
+                minX: localPosition.x,
+                minY: localPosition.y,
+                maxX: localPosition.x + GROUP_WIDTH,
+                maxY: localPosition.y + GROUP_HEIGHT,
+                width: GROUP_WIDTH,
+                height: GROUP_HEIGHT,
+                centerY: localPosition.y + (GROUP_HEIGHT / 2),
+            };
+
+            return bounds;
+        }, {} as Record<string, GroupBounds>);
+    }, [conditionGroups, groupPositions, payload.graph.groupPositions]);
+
+    const layoutBounds = useMemo(() => {
+        const startNode = nodesById.get(payload.graph.startNodeId);
+        const endNode = nodesById.get(payload.graph.endNodeId);
+
+        const bounds = {
+            minX: startNode?.x ?? 0,
+            maxX: (endNode?.x ?? 0) + START_END_WIDTH,
+            minY: startNode?.y ?? 0,
+            maxY: (endNode?.y ?? 0) + START_END_HEIGHT,
+        };
+
+        Object.values(groupBoundsById).forEach((groupBounds) => {
+            bounds.minX = Math.min(bounds.minX, groupBounds.minX);
+            bounds.maxX = Math.max(bounds.maxX, groupBounds.maxX);
+            bounds.minY = Math.min(bounds.minY, groupBounds.minY);
+            bounds.maxY = Math.max(bounds.maxY, groupBounds.maxY);
+        });
+
+        return bounds;
+    }, [groupBoundsById, nodesById, payload.graph.endNodeId, payload.graph.startNodeId]);
+
+    const applyViewport = (nextViewport: { x: number; y: number; zoom: number }): void => {
         setViewport(nextViewport);
         onViewportChange?.(nextViewport);
     };
 
-    const fitView = () => {
+    const autoCenterChain = (animate = false): void => {
         const container = containerRef.current;
 
-        if (! container || payload.graph.nodes.length === 0) {
+        if (! container) {
             return;
         }
 
-        const bounds = getCanvasBounds(payload.graph.nodes);
-        const width = bounds.maxX - bounds.minX;
-        const graphHeight = bounds.maxY - bounds.minY;
-        const zoom = Math.max(0.48, Math.min(1.1, Math.min((container.clientWidth - 48) / width, (container.clientHeight - 48) / graphHeight)));
-
-        updateViewport({
+        const width = Math.max(layoutBounds.maxX - layoutBounds.minX, 1);
+        const graphHeight = Math.max(layoutBounds.maxY - layoutBounds.minY, 1);
+        const zoom = clamp(
+            Math.min((container.clientWidth - 120) / width, (container.clientHeight - 92) / graphHeight),
+            0.56,
+            1.04,
+        );
+        const nextViewport = {
+            x: ((container.clientWidth - (width * zoom)) / 2) - (layoutBounds.minX * zoom),
+            y: ((container.clientHeight - (graphHeight * zoom)) / 2) - (layoutBounds.minY * zoom),
             zoom,
-            x: ((container.clientWidth - (width * zoom)) / 2) - (bounds.minX * zoom),
-            y: ((container.clientHeight - (graphHeight * zoom)) / 2) - (bounds.minY * zoom),
-        });
+        };
+
+        applyViewport(nextViewport);
+
+        if (animate) {
+            container.animate([
+                { opacity: 0.9 },
+                { opacity: 1 },
+            ], {
+                duration: 180,
+                easing: 'ease-out',
+            });
+        }
     };
 
-    const resetView = () => {
-        updateViewport({ x: 0, y: 0, zoom: 1 });
+    useEffect(() => {
+        if (! hasAutoCenteredRef.current) {
+            hasAutoCenteredRef.current = true;
+            window.requestAnimationFrame(() => autoCenterChain());
+            previousConditionCountRef.current = payload.graph.conditionCount;
+
+            return;
+        }
+
+        if (previousConditionCountRef.current !== payload.graph.conditionCount) {
+            previousConditionCountRef.current = payload.graph.conditionCount;
+            window.requestAnimationFrame(() => autoCenterChain(true));
+        }
+    }, [layoutBounds.maxX, layoutBounds.maxY, layoutBounds.minX, layoutBounds.minY, payload.graph.conditionCount]);
+
+    useEffect(() => {
+        const container = containerRef.current;
+
+        if (! container) {
+            return;
+        }
+
+        const handleWheel = (event: WheelEvent) => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const delta = event.deltaY > 0 ? -0.08 : 0.08;
+
+            applyViewport({
+                ...viewport,
+                zoom: clamp(viewport.zoom + delta, 0.5, 1.6),
+            });
+        };
+
+        container.addEventListener('wheel', handleWheel, { passive: false });
+
+        return () => {
+            container.removeEventListener('wheel', handleWheel);
+        };
+    }, [onViewportChange, viewport]);
+
+    const popoverBounds = useMemo(() => {
+        if (! popoverGroupId) {
+            return null;
+        }
+
+        return groupBoundsById[popoverGroupId] ?? null;
+    }, [groupBoundsById, popoverGroupId]);
+
+    const popoverPosition = useMemo(() => {
+        if (! popoverBounds) {
+            return null;
+        }
+
+        const containerWidth = containerRef.current?.clientWidth ?? 1280;
+        const left = clamp(
+            viewport.x + ((popoverBounds.minX + (popoverBounds.width / 2)) * viewport.zoom),
+            (POPOVER_WIDTH / 2) + 24,
+            containerWidth - (POPOVER_WIDTH / 2) - 24,
+        );
+        const top = viewport.y + ((popoverBounds.maxY + 20) * viewport.zoom);
+
+        return { left, top };
+    }, [popoverBounds, viewport]);
+
+    const resolveEdgeAnchor = (anchorId: string, direction: 'from' | 'to'): AnchorPoint | null => {
+        const directNode = nodesById.get(anchorId);
+
+        if (directNode) {
+            const { width, height: nodeHeight } = getNodeSize(directNode);
+
+            return {
+                x: direction === 'from' ? directNode.x + width : directNode.x,
+                y: directNode.y + (nodeHeight / 2),
+            };
+        }
+
+        const groupBounds = groupBoundsById[anchorId];
+
+        if (! groupBounds) {
+            return null;
+        }
+
+        return {
+            x: direction === 'from' ? groupBounds.maxX : groupBounds.minX,
+            y: groupBounds.centerY,
+        };
     };
 
-    const zoomBy = (delta: number) => {
-        const nextZoom = Math.max(0.45, Math.min(1.6, viewport.zoom + delta));
-
-        updateViewport({
+    const zoomBy = (delta: number): void => {
+        applyViewport({
             ...viewport,
-            zoom: nextZoom,
+            zoom: clamp(viewport.zoom + delta, 0.5, 1.6),
         });
+    };
+
+    const beginGroupInteraction = (event: ReactMouseEvent, groupId: string): void => {
+        event.stopPropagation();
+
+        if (readOnly) {
+            onSelectGroup?.(groupId);
+
+            return;
+        }
+
+        const originPosition = groupPositions[groupId] ?? payload.graph.groupPositions[groupId];
+
+        if (! originPosition) {
+            onSelectGroup?.(groupId);
+
+            return;
+        }
+
+        setDraggedGroup({
+            groupId,
+            startClientX: event.clientX,
+            startClientY: event.clientY,
+            originPosition,
+            didMove: false,
+        });
+    };
+
+    const finishGroupInteraction = (): void => {
+        if (! draggedGroup) {
+            return;
+        }
+
+        const currentPosition = groupPositions[draggedGroup.groupId] ?? draggedGroup.originPosition;
+
+        if (draggedGroup.didMove) {
+            onGroupPositionChange?.(draggedGroup.groupId, currentPosition);
+        } else {
+            onSelectGroup?.(draggedGroup.groupId);
+        }
+
+        setDraggedGroup(null);
     };
 
     return (
         <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.2rem] border border-[color:var(--sabo-border-soft)] bg-[color:var(--sabo-surface-soft)] px-4 py-3">
                 <div className="flex flex-wrap items-center gap-2">
-                    <div className="rounded-full border border-[color:var(--sabo-border-soft)] px-3 py-2 text-xs font-semibold text-[color:var(--sabo-text-secondary)]">
-                        {payload.graph.conditionCount} / {payload.graph.maxConditionCount} תנאים
-                    </div>
-                    {! readOnly ? (
-                        <button
-                            type="button"
-                            onClick={onAddCondition}
-                            disabled={! payload.editor?.canAddCondition}
-                            className="rounded-full bg-[color:var(--sabo-brand-primary)] px-4 py-2 text-xs font-semibold text-[color:var(--sabo-text-on-brand)] transition disabled:cursor-not-allowed disabled:opacity-40"
-                            title="מוסיף תנאי חדש ל־canvas"
-                        >
-                            הוסף תנאי
-                        </button>
-                    ) : null}
-                    <button
-                        type="button"
-                        onClick={() => zoomBy(0.1)}
-                        className="rounded-full border border-[color:var(--sabo-border-soft)] px-3 py-2 text-xs font-semibold text-[color:var(--sabo-text-secondary)]"
-                        title="Zoom in"
-                    >
-                        +
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => zoomBy(-0.1)}
-                        className="rounded-full border border-[color:var(--sabo-border-soft)] px-3 py-2 text-xs font-semibold text-[color:var(--sabo-text-secondary)]"
-                        title="Zoom out"
-                    >
-                        -
-                    </button>
-                    <button
-                        type="button"
-                        onClick={fitView}
-                        className="rounded-full border border-[color:var(--sabo-border-soft)] px-3 py-2 text-xs font-semibold text-[color:var(--sabo-text-secondary)]"
-                        title="Fit view"
-                    >
-                        Fit
-                    </button>
-                    <button
-                        type="button"
-                        onClick={resetView}
-                        className="rounded-full border border-[color:var(--sabo-border-soft)] px-3 py-2 text-xs font-semibold text-[color:var(--sabo-text-secondary)]"
-                        title="Reset view"
-                    >
-                        Reset
-                    </button>
                     <button
                         type="button"
                         onClick={() => setShowHelp((current) => ! current)}
@@ -235,15 +455,57 @@ export default function FeatureToggleGraphCanvas({
                     >
                         ?
                     </button>
+                    <button
+                        type="button"
+                        onClick={() => autoCenterChain()}
+                        className="rounded-full border border-[color:var(--sabo-border-soft)] px-3 py-2 text-xs font-semibold text-[color:var(--sabo-text-secondary)]"
+                    >
+                        Reset
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => autoCenterChain()}
+                        className="rounded-full border border-[color:var(--sabo-border-soft)] px-3 py-2 text-xs font-semibold text-[color:var(--sabo-text-secondary)]"
+                    >
+                        Fit
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => zoomBy(-0.1)}
+                        className="rounded-full border border-[color:var(--sabo-border-soft)] px-3 py-2 text-xs font-semibold text-[color:var(--sabo-text-secondary)]"
+                    >
+                        -
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => zoomBy(0.1)}
+                        className="rounded-full border border-[color:var(--sabo-border-soft)] px-3 py-2 text-xs font-semibold text-[color:var(--sabo-text-secondary)]"
+                    >
+                        +
+                    </button>
+                    {! readOnly ? (
+                        <button
+                            type="button"
+                            onClick={onAddCondition}
+                            disabled={! payload.editor?.canAddCondition}
+                            className="rounded-full bg-[color:var(--sabo-brand-primary)] px-4 py-2 text-xs font-semibold text-[color:var(--sabo-text-on-brand)] transition disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            הוסף תנאי
+                        </button>
+                    ) : null}
+                    <div className="rounded-full border border-[color:var(--sabo-border-soft)] px-3 py-2 text-xs font-semibold text-[color:var(--sabo-text-secondary)]">
+                        {payload.graph.conditionCount}/{payload.graph.maxConditionCount} תנאים
+                    </div>
+                </div>
+
+                <div className="text-[0.68rem] uppercase tracking-[0.24em] text-[color:var(--sabo-text-muted)]">
+                    Canvas
                 </div>
             </div>
 
             {showHelp ? (
                 <div className="rounded-[1.15rem] border border-[color:var(--sabo-border-soft)] bg-[color:var(--sabo-surface-soft)] px-4 py-3 text-sm leading-7 text-[color:var(--sabo-text-secondary)]">
-                    <div className="font-semibold text-[color:var(--sabo-text-strong)]">עזרה קצרה</div>
-                    <div>גלגלת עכבר או כפתורי +/− לזום.</div>
-                    <div>גרירה על הרקע מזיזה את הקנבס.</div>
-                    <div>קיצורי מקלדת: `+`, `-`, `0`, `f`.</div>
+                    גלגלת או `+ / -` לזום, `F` ל־Fit, `0` ל־Reset. אפשר לגרור רק את קבוצת התנאי כיחידה אחת.
                 </div>
             ) : null}
 
@@ -263,24 +525,23 @@ export default function FeatureToggleGraphCanvas({
 
                     if (event.key === '0') {
                         event.preventDefault();
-                        resetView();
+                        autoCenterChain();
                     }
 
                     if (event.key.toLowerCase() === 'f') {
                         event.preventDefault();
-                        fitView();
+                        autoCenterChain();
                     }
                 }}
-                onWheel={(event) => {
-                    event.preventDefault();
-                    zoomBy(event.deltaY > 0 ? -0.08 : 0.08);
-                }}
                 onMouseDown={(event) => {
-                    if (event.target !== event.currentTarget) {
+                    const target = event.target as HTMLElement | null;
+
+                    if (target?.closest('[data-workflow-interactive="true"]')) {
                         return;
                     }
 
-                    setDragOrigin({
+                    onSelectGroup?.(null);
+                    setPanOrigin({
                         x: event.clientX,
                         y: event.clientY,
                         viewportX: viewport.x,
@@ -288,28 +549,55 @@ export default function FeatureToggleGraphCanvas({
                     });
                 }}
                 onMouseMove={(event) => {
-                    if (! dragOrigin) {
+                    if (draggedGroup) {
+                        const deltaX = (event.clientX - draggedGroup.startClientX) / viewport.zoom;
+                        const deltaY = (event.clientY - draggedGroup.startClientY) / viewport.zoom;
+                        const nextPosition = {
+                            x: draggedGroup.originPosition.x + deltaX,
+                            y: draggedGroup.originPosition.y + deltaY,
+                        };
+
+                        setGroupPositions((current) => ({
+                            ...current,
+                            [draggedGroup.groupId]: nextPosition,
+                        }));
+                        setDraggedGroup((current) => current === null
+                            ? null
+                            : {
+                                ...current,
+                                didMove: current.didMove || Math.abs(deltaX) > 3 || Math.abs(deltaY) > 3,
+                            });
+
                         return;
                     }
 
-                    updateViewport({
+                    if (! panOrigin) {
+                        return;
+                    }
+
+                    applyViewport({
                         ...viewport,
-                        x: dragOrigin.viewportX + (event.clientX - dragOrigin.x),
-                        y: dragOrigin.viewportY + (event.clientY - dragOrigin.y),
+                        x: panOrigin.viewportX + (event.clientX - panOrigin.x),
+                        y: panOrigin.viewportY + (event.clientY - panOrigin.y),
                     });
                 }}
-                onMouseUp={() => setDragOrigin(null)}
-                onMouseLeave={() => setDragOrigin(null)}
-                className="relative overflow-hidden rounded-[1.6rem] border border-[color:var(--sabo-border-default)] bg-[color:var(--sabo-surface-panel-strong)]"
-                style={{ height }}
+                onMouseUp={() => {
+                    setPanOrigin(null);
+                    finishGroupInteraction();
+                }}
+                onMouseLeave={() => {
+                    setPanOrigin(null);
+                    finishGroupInteraction();
+                }}
+                className="relative overflow-hidden rounded-[1.6rem] border border-[color:var(--sabo-border-default)] bg-[color:var(--sabo-surface-panel-strong)] focus:outline-none"
+                style={{ height, touchAction: 'none' }}
             >
                 <div
-                    className="absolute inset-0"
+                    className="pointer-events-none absolute inset-0"
                     style={{
                         backgroundImage:
-                            'linear-gradient(to right, color-mix(in srgb, var(--sabo-border-soft) 60%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--sabo-border-soft) 60%, transparent) 1px, transparent 1px)',
+                            'linear-gradient(to right, var(--sabo-workflow-canvas-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--sabo-workflow-canvas-grid) 1px, transparent 1px)',
                         backgroundSize: '48px 48px',
-                        opacity: 0.35,
                     }}
                 />
 
@@ -319,131 +607,140 @@ export default function FeatureToggleGraphCanvas({
                         transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
                     }}
                 >
-                    {payload.graph.nodes.length === 0 ? (
-                        <div className="absolute inset-0 flex min-h-full items-center justify-center">
-                            <div
-                                className="w-full max-w-md rounded-[1.6rem] border border-dashed border-[color:var(--sabo-border-soft)] px-6 py-8 text-center shadow-[var(--sabo-shadow-soft)]"
-                                style={{
-                                    background: 'color-mix(in srgb, var(--sabo-surface-panel) 82%, transparent)',
-                                }}
+                    <svg className="pointer-events-none absolute left-0 top-0 h-[960px] w-[4800px] overflow-visible">
+                        <defs>
+                            <marker
+                                id="feature-toggle-canvas-arrow"
+                                markerHeight="8"
+                                markerWidth="8"
+                                orient="auto-start-reverse"
+                                refX="7"
+                                refY="4"
+                                viewBox="0 0 8 8"
                             >
-                                <div className="text-[0.72rem] uppercase tracking-[0.28em] text-[color:var(--sabo-brand-primary)]">Workflow</div>
-                                <div className="mt-3 text-lg font-semibold text-[color:var(--sabo-text-strong)]">
-                                    הקנבס ריק כרגע
-                                </div>
-                                <div className="mt-2 text-sm leading-7 text-[color:var(--sabo-text-secondary)]">
-                                    הוסף תנאי ראשון כדי ליצור קבוצה אחת של Source, Logic ו־Value.
-                                </div>
-                            </div>
-                        </div>
-                    ) : null}
+                                <path d="M 0 0 L 8 4 L 0 8 z" fill="var(--sabo-workflow-arrow)" />
+                            </marker>
+                        </defs>
 
-                    {conditionGroups.map(([group, nodes]) => {
-                        const bounds = getGroupBounds(nodes);
+                        {payload.graph.edges.map((edge: FeatureToggleGraphEdge) => {
+                            const start = resolveEdgeAnchor(edge.from, 'from');
+                            const end = resolveEdgeAnchor(edge.to, 'to');
 
-                        return (
-                            <div
-                                key={`condition-group-${group}`}
-                                className="absolute rounded-[1.6rem] border border-[color:var(--sabo-border-soft)]"
-                                style={{
-                                    transform: `translate(${bounds.minX}px, ${bounds.minY}px)`,
-                                    width: bounds.maxX - bounds.minX,
-                                    height: bounds.maxY - bounds.minY,
-                                    background: 'color-mix(in srgb, var(--sabo-surface-panel) 58%, transparent)',
-                                }}
-                            >
-                                <div className="absolute right-4 top-4 rounded-full border border-[color:var(--sabo-border-soft)] bg-[color:var(--sabo-surface-panel-strong)] px-3 py-1 text-[0.68rem] font-semibold tracking-[0.16em] text-[color:var(--sabo-text-secondary)]">
-                                    תנאי {group}
-                                </div>
-                            </div>
-                        );
-                    })}
-
-                    <svg className="pointer-events-none absolute left-0 top-0 h-[900px] w-[3200px] overflow-visible">
-                        {payload.graph.edges.map((edge) => {
-                            const fromNode = payload.graph.nodes.find((node) => node.id === edge.from);
-                            const toNode = payload.graph.nodes.find((node) => node.id === edge.to);
-
-                            if (! fromNode || ! toNode) {
+                            if (! start || ! end) {
                                 return null;
                             }
 
-                            const stroke = EDGE_STYLES[edge.tone];
-                            const path = buildEdgePath(fromNode, toNode);
-                            const fromSize = getNodeSize(fromNode);
-                            const toSize = getNodeSize(toNode);
-                            const labelX = ((fromNode.x + fromSize.width) + toNode.x) / 2;
-                            const labelY = ((fromNode.y + (fromSize.height / 2)) + (toNode.y + (toSize.height / 2))) / 2 - 12;
-
                             return (
-                                <g key={edge.id}>
-                                    <path d={path} fill="none" stroke={stroke} strokeDasharray={edge.tone === 'manual' ? '7 8' : undefined} strokeWidth="2.25" />
-                                    <rect x={labelX - 36} y={labelY - 13} width="72" height="24" rx="12" fill="var(--sabo-surface-panel-strong)" opacity="0.92" />
-                                    <text
-                                        x={labelX}
-                                        y={labelY + 4}
-                                        fill="var(--sabo-text-secondary)"
-                                        fontSize="11"
-                                        fontWeight="600"
-                                        textAnchor="middle"
-                                    >
-                                        {edge.label}
-                                    </text>
-                                </g>
+                                <path
+                                    key={edge.id}
+                                    d={buildEdgePath(start, end)}
+                                    fill="none"
+                                    markerEnd="url(#feature-toggle-canvas-arrow)"
+                                    stroke="var(--sabo-workflow-arrow)"
+                                    strokeWidth="2.8"
+                                />
                             );
                         })}
                     </svg>
 
-                    {payload.graph.nodes.map((node) => {
-                        const { width, height: nodeHeight } = getNodeSize(node);
-                        const toneStyle = TONE_STYLES[node.tone];
-                        const isSelected = selectedNodeId === node.id;
-                        const logicStyle = node.logic ? LOGIC_STYLES[node.logic] ?? LOGIC_STYLES.AND : null;
+                    {Object.entries(groupBoundsById).map(([groupId, bounds]) => {
+                        const isSelected = selectedGroupId === groupId;
 
                         return (
                             <button
-                                key={node.id}
                                 type="button"
-                                onClick={(event) => {
-                                    event.stopPropagation();
-                                    onSelectNode?.(node.id);
+                                key={groupId}
+                                onMouseDown={(event) => beginGroupInteraction(event, groupId)}
+                                onClick={() => onSelectGroup?.(groupId)}
+                                data-workflow-interactive="true"
+                                className="absolute block rounded-[1.9rem] border bg-transparent text-right transition"
+                                style={{
+                                    transform: `translate(${bounds.minX}px, ${bounds.minY}px)`,
+                                    width: bounds.width,
+                                    height: bounds.height,
+                                    borderColor: isSelected
+                                        ? 'var(--sabo-workflow-group-selected-border)'
+                                        : 'var(--sabo-workflow-group-border)',
+                                    background: isSelected
+                                        ? 'var(--sabo-workflow-group-selected-bg)'
+                                        : 'var(--sabo-workflow-group-bg)',
+                                    boxShadow: isSelected
+                                        ? 'var(--sabo-workflow-group-selected-shadow)'
+                                        : 'var(--sabo-workflow-group-shadow)',
+                                    cursor: readOnly ? 'default' : 'grab',
+                                    zIndex: isSelected ? 2 : 1,
                                 }}
-                                className="absolute rounded-[1.3rem] border px-4 py-4 text-right transition"
+                            >
+                                <span className="absolute right-5 top-5 rounded-full border border-[color:var(--sabo-border-soft)] bg-[color:var(--sabo-surface-panel)] px-3 py-1 text-[0.68rem] font-semibold tracking-[0.16em] text-[color:var(--sabo-text-secondary)]">
+                                    תנאי {getConditionIndex(groupId)}
+                                </span>
+                            </button>
+                        );
+                    })}
+
+                    {translatedNodes.map((node) => {
+                        const { width, height: nodeHeight } = getNodeSize(node);
+                        const toneStyle = resolveNodeToneStyle(node);
+                        const isSelected = node.groupId !== undefined && node.groupId === selectedGroupId;
+
+                        return (
+                            <button
+                                type="button"
+                                key={node.id}
+                                onMouseDown={node.groupId ? (event) => beginGroupInteraction(event, node.groupId as string) : undefined}
+                                onClick={node.groupId ? () => onSelectGroup?.(node.groupId ?? null) : undefined}
+                                data-workflow-interactive={node.groupId ? 'true' : undefined}
+                                className="absolute rounded-[1.38rem] border px-6 py-5 text-right transition"
                                 style={{
                                     width,
                                     minHeight: nodeHeight,
                                     transform: `translate(${node.x}px, ${node.y}px)`,
-                                    borderColor: logicStyle?.border ?? toneStyle.border,
-                                    background: logicStyle?.background ?? toneStyle.background,
+                                    borderColor: toneStyle.border,
+                                    background: toneStyle.background,
+                                    color: toneStyle.text,
                                     boxShadow: isSelected
-                                        ? `0 0 0 2px ${logicStyle?.border ?? toneStyle.border}, var(--sabo-shadow-raised)`
-                                        : toneStyle.glow,
+                                        ? `0 0 0 2px ${toneStyle.border}`
+                                        : '0 0 0 1px var(--sabo-border-soft)',
+                                    cursor: node.groupId && ! readOnly ? 'grab' : 'default',
+                                    zIndex: isSelected ? 3 : 2,
                                 }}
-                                title={node.description}
                             >
-                                <div className="flex items-start justify-between gap-3">
-                                    <div>
-                                        <div className="text-[0.68rem] uppercase tracking-[0.24em] text-[color:var(--sabo-text-muted)]">
-                                            {node.type.replaceAll('_', ' ')}
-                                        </div>
-                                        <div className="mt-2 text-base font-semibold text-[color:var(--sabo-text-strong)]">{node.title}</div>
-                                        <div className="mt-2 text-sm font-medium text-[color:var(--sabo-text-secondary)]">{node.subtitle}</div>
-                                    </div>
-
-                                    {node.badges[0] ? (
-                                        <div className="rounded-full border border-[color:var(--sabo-border-soft)] bg-[color:var(--sabo-surface-panel)] px-3 py-1 text-[0.65rem] font-semibold tracking-[0.16em] text-[color:var(--sabo-text-secondary)]">
-                                            {node.badges[0]}
-                                        </div>
-                                    ) : null}
-                                </div>
-
-                                <div className="mt-4 rounded-[0.95rem] border border-[color:var(--sabo-border-soft)] bg-[color:var(--sabo-surface-panel)] px-3 py-2 text-xs leading-5 text-[color:var(--sabo-text-primary)]">
+                                <span className="block text-[0.64rem] uppercase tracking-[0.3em] text-[color:var(--sabo-text-muted)]">
+                                    {node.title}
+                                </span>
+                                <span className="mt-4 block text-base font-semibold leading-7 text-[color:var(--sabo-text-strong)]">
                                     {node.subtitle}
-                                </div>
+                                </span>
                             </button>
                         );
                     })}
                 </div>
+
+                {popoverGroupId && popoverContent && popoverPosition ? (
+                    <div
+                        className="absolute z-20"
+                        style={{
+                            left: popoverPosition.left,
+                            top: popoverPosition.top,
+                            transform: 'translateX(-50%)',
+                        }}
+                    >
+                        <div
+                            data-workflow-interactive="true"
+                            className="relative rounded-[1.35rem] border border-[color:var(--sabo-border-default)] bg-[color:var(--sabo-surface-panel)] p-4 shadow-[var(--sabo-shadow-raised)]"
+                            style={{ width: `min(92vw, ${POPOVER_WIDTH}px)` }}
+                        >
+                            <button
+                                type="button"
+                                onClick={onClosePopover}
+                                className="absolute left-3 top-3 rounded-full border border-[color:var(--sabo-border-soft)] px-2.5 py-1 text-[0.68rem] font-semibold text-[color:var(--sabo-text-secondary)]"
+                            >
+                                סגור
+                            </button>
+                            {popoverContent}
+                        </div>
+                    </div>
+                ) : null}
             </div>
         </section>
     );
